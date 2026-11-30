@@ -22,7 +22,7 @@ make check                  # build, then check every file and link
 
 | Page | Source |
 | --- | --- |
-| Front page, Brand, News, Media | `content/*.html`, put into `layout.html` |
+| Front page, Brand, Community, News, Media | `content/*.html`, put into `layout.html` |
 | Contributing, Governance, Maintainers, Code of conduct, Security policy | The Markdown files at the top of the shirudo repository |
 | Logos and the favicon | `Documentation/` in the shirudo repository |
 | Image of a link preview, `card.png` | Built from the logo for dark backgrounds |
@@ -94,6 +94,14 @@ recording and its slides, and may leave out `link:` when it has no page
 of its own. To keep the slides on this site, put the file into
 `static/slides/` and give its address from the root of the site, such
 as `/slides/2026-11-26-security-native-europe.pdf`.
+
+## Add a community project
+
+The Community page, `content/community.html`, lists registries of
+upatches and projects based on shirudo that third parties maintain, and
+says that they are not part of the shirudo project. An entry is one
+`<li>` in one of its two lists, in alphabetical order: the name with a
+link, who maintains it, and a sentence or two about what it is.
 
 ## License
 
