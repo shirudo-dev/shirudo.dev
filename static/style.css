@@ -302,6 +302,19 @@ figcaption {
   filter: none;
 }
 
+/* A phone has no room for the three on one line: the first takes a
+ * line of its own and the other two share the next. */
+@media (max-width: 30rem) {
+  .actions .button {
+    flex: 1 1 40%;
+    text-align: center;
+  }
+
+  .actions .button:first-child {
+    flex-basis: 100%;
+  }
+}
+
 /* News: a date and what was published on it. */
 .news {
   display: grid;
@@ -380,16 +393,19 @@ figcaption {
   font-size: 0.95rem;
 }
 
-/* The index: every group of links keeps together, in two columns where
- * there is room for them. */
+/* The index: every group of links keeps together, in two columns on
+ * all but the narrowest of screens, so that a phone shows it across
+ * its width and not as one long list down its left side. */
 .index {
   margin-top: 2.75rem;
-  columns: 17rem 2;
-  column-gap: 2.5rem;
+  columns: 8.5rem 2;
+  column-gap: clamp(1.25rem, 6vw, 2.5rem);
 }
 
+/* The space after a group is padding, a part of the group: Safari
+ * carries a margin over the break and starts the next column lower. */
 .index section {
-  margin-bottom: 1.75rem;
+  padding-bottom: 1.75rem;
   break-inside: avoid;
 }
 
@@ -414,6 +430,21 @@ figcaption {
 
 .index a:hover {
   text-decoration: underline;
+}
+
+/* In the columns of a phone a long link takes two lines: they keep
+ * closer to each other than to the next link, and the whole row of a
+ * link takes the tap. */
+@media (max-width: 36rem) {
+  .index li {
+    margin: 0;
+  }
+
+  .index a {
+    display: block;
+    padding: 0.3rem 0;
+    line-height: 1.35;
+  }
 }
 
 .term {
