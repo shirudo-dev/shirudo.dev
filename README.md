@@ -22,12 +22,12 @@ make check                  # build, then check every file and link
 
 | Page | Source |
 | --- | --- |
-| Front page, Brand, Community, News, Media | `content/*.html`, put into `layout.html` |
+| Front page, Brand, Community, News, Talks / Articles | `content/*.html`, put into `layout.html` |
 | Contributing, Governance, Maintainers, Code of conduct, Security policy | The Markdown files at the top of the shirudo repository |
 | Logos and the favicon | `Documentation/` in the shirudo repository |
 | Image of a link preview, `card.png` | Built from the logo for dark backgrounds |
 | News entries | `content/news/` |
-| Talks and articles on the Media page | `content/media/` |
+| Entries of the Talks / Articles page | `content/media/` |
 | Stylesheet | `static/style.css` |
 
 The policy pages and the logos are not copied into this repository. The
@@ -74,8 +74,8 @@ starts at its root, such as `/brand.html`.
 
 ## Add a talk or an article
 
-Every file in `content/media/` is one entry of the Media page, named
-like a news entry. It has fields and no text:
+Every file in `content/media/` is one entry of the Talks / Articles
+page, named like a news entry. It has fields and no text:
 
 ```
 ---
