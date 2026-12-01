@@ -76,11 +76,12 @@ DOCS_CSS = "Documentation/_themes/shirudo/static/shirudo.css"
 CARD = "card.png"
 CARD_LOGO = "Documentation/logos/shirudo-horizontal-for-dark-back.png"
 
-# The kinds of entry in content/media: the list on the Talks / Articles
-# page that each kind goes into, and what the page says while that list
-# is empty.
+# The kinds of entry in content/media: the list on the Talks / Blogs /
+# Articles page that each kind goes into, and what the page says while
+# that list is empty.
 MEDIA = {
     "talk": ("talks", "No talks are listed yet."),
+    "blog": ("blogs", "No blog posts are listed yet."),
     "article": ("articles", "No articles are listed yet."),
 }
 
@@ -515,7 +516,8 @@ def load_news():
 
 
 def load_media():
-    """The entries of content/media: talks and articles elsewhere."""
+    """The entries of content/media: talks, and blog posts and articles
+    elsewhere."""
     entries = load_entries("media")
     for entry in entries:
         if entry["text"].strip() or not any(
@@ -551,9 +553,9 @@ def entry_list(entries, summaries, none):
         also = ['<a href="%s">%s</a>' % (href(entry[field]), field.capitalize())
                 for field in ("video", "slides") if field in entry]
         if entry.get("kind") in MEDIA:
-            # An entry of the Talks / Articles page names its conference
-            # or its publisher on a line of its own, with the recording
-            # and the slides of a talk after it.
+            # An entry of the Talks / Blogs / Articles page names its
+            # conference or its publisher on a line of its own, with the
+            # recording and the slides of a talk after it.
             where = [esc(entry["source"])] if "source" in entry else []
             if where or also:
                 row += '\n<p class="where">%s</p>' % " · ".join(where + also)

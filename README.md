@@ -22,12 +22,12 @@ make check                  # build, then check every file and link
 
 | Page | Source |
 | --- | --- |
-| Front page, Brand, Community, News, Talks / Articles | `content/*.html`, put into `layout.html` |
+| Front page, Brand, Community, News, Talks / Blogs / Articles | `content/*.html`, put into `layout.html` |
 | Contributing, Governance, Maintainers, Code of conduct, Security policy | The Markdown files at the top of the shirudo repository |
 | Logos and the favicon | `Documentation/` in the shirudo repository |
 | Image of a link preview, `card.png` | Built from the logo for dark backgrounds |
 | News entries | `content/news/` |
-| Entries of the Talks / Articles page | `content/media/` |
+| Entries of the Talks / Blogs / Articles page | `content/media/` |
 | Stylesheet | `static/style.css` |
 
 The policy pages and the logos are not copied into this repository. The
@@ -72,14 +72,14 @@ and code spans. HTML in it is shown, not interpreted; name the file
 `.html` instead to write the text in HTML. A link to a page of the site
 starts at its root, such as `/brand.html`.
 
-## Add a talk or an article
+## Add a talk, a blog post or an article
 
-Every file in `content/media/` is one entry of the Talks / Articles
-page, named like a news entry. It has fields and no text:
+Every file in `content/media/` is one entry of the Talks / Blogs /
+Articles page, named like a news entry. It has fields and no text:
 
 ```
 ---
-title: The title of the talk or the article
+title: The title of the talk, the blog post or the article
 date: 2026-10-06
 kind: talk
 source: The conference or the publisher
@@ -88,12 +88,14 @@ summary: One sentence about it.
 ---
 ```
 
-`kind:` is `talk` or `article` and decides which list the entry is in.
-A talk may add `video:` and `slides:` with the addresses of its
-recording and its slides, and may leave out `link:` when it has no page
-of its own. To keep the slides on this site, put the file into
-`static/slides/` and give its address from the root of the site, such
-as `/slides/2026-11-26-security-native-europe.pdf`.
+`kind:` is `talk`, `blog` or `article` and decides which list the entry
+is in. A blog post is one that its author or their company publishes,
+an article is one of the press. A talk may add `video:` and `slides:`
+with the addresses of its recording and its slides, and may leave out
+`link:` when it has no page of its own. To keep the slides on this
+site, put the file into `static/slides/` and give its address from the
+root of the site, such as
+`/slides/2026-11-26-security-native-europe.pdf`.
 
 ## Add a community project
 
