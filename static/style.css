@@ -247,25 +247,12 @@ figure {
   margin: 2rem 0;
 }
 
-/* The demo video is wider than the column, up to its own width, so that
-   the terminal text stays readable; it stays inside the window. */
-figure.demo {
-  width: min(1234px, calc(100vw - 2rem));
-  margin-left: 50%;
-  transform: translateX(-50%);
-}
-
+/* The demo video keeps to the column, as the rest of the page does. */
 video.demo {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 6px;
-}
-
-figure.demo figcaption {
-  max-width: var(--width);
-  margin-left: auto;
-  margin-right: auto;
 }
 
 figcaption {
