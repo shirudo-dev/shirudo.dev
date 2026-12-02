@@ -40,6 +40,12 @@ its certificate.</p>
 target.</p>
 </li>
 <li>
+<a href="https://github.com/treeward-ai/treeward-shields">treeward-shields</a>
+<span class="publisher">treeward-ai</span>
+<p>Sources of shields for the Linux kernel and for applications, each
+labeled by how much it prevents.</p>
+</li>
+<li>
 <a href="https://upatch.dev/">upatch.dev</a>
 <span class="publisher">Copperhelm</span>
 <span class="also"><a href="https://github.com/copper-helm/upatch-registry">Source</a></span>
@@ -54,6 +60,26 @@ and for applications.</p>
 projects, review and use at your own risk.</p>
 
 <ul class="projects">
+<li>
+<a href="https://github.com/toastmanAu/ckb-node-shield">ckb-node-shield</a>
+<span class="publisher">toastmanAu</span>
+<p>Sandboxes for a CKB full node, a Fiber node, a CKB light client and a
+stratum mining proxy: BPF LSM programs that limit what an attacker who
+runs code inside the node can do next.</p>
+</li>
+<li>
+<a href="https://github.com/victorlane/hetzner-shirudo-kubernetes">hetzner-shirudo-kubernetes</a>
+<span class="publisher">victorlane</span>
+<p>A Terraform and OpenTofu module for k3s or RKE2 clusters on Hetzner
+Cloud, with node pools that can run shirudo.</p>
+</li>
+<li>
+<a href="https://github.com/victorlane/hetzner-shirudo-packer">hetzner-shirudo-packer</a>
+<span class="publisher">victorlane</span>
+<p>A Packer template that builds a Hetzner Cloud snapshot of Ubuntu
+running shirudo. Hetzner Cloud has no vTPM, so the images use a software
+TPM.</p>
+</li>
 <li>
 <a href="https://github.com/zerotheory-labs/marlowe">Marlowe</a>
 <span class="publisher">Zero Theory Labs</span>
@@ -81,6 +107,13 @@ evidence, and computes the register that a change to the upatch tree
 will produce before it runs.</p>
 </li>
 <li>
+<a href="https://github.com/tnull/shieldsmith">Shieldsmith</a>
+<span class="publisher">tnull</span>
+<p>Works on the CVEs that a node is exposed to and no shield covers: a
+local model selects a shield or drafts one, a scratch VM tests it, and
+once a person approves it, it is signed and published.</p>
+</li>
+<li>
 <a href="https://github.com/johnsonshi/shirudo-on-azure">Shirudo on Azure</a>
 <span class="publisher">johnsonshi</span>
 <p>An experimental deployment on two Azure virtual machines, with
@@ -101,10 +134,44 @@ that runs shirudo and blocks CVE-2025-24813 in Apache Tomcat with the
 upatch from upatch.dev.</p>
 </li>
 <li>
+<a href="https://github.com/ScottElastic/shirudo-elastic">shirudo-elastic</a>
+<span class="publisher">ScottElastic</span>
+<p>An unofficial integration for Elastic Security: a Fleet package, 23
+detection rules and three dashboards for what a shirudo target
+reports.</p>
+</li>
+<li>
 <a href="https://github.com/kaushik0x7d2/shirudo-from-source">shirudo-from-source</a>
 <span class="publisher">kaushik0x7d2</span>
 <p>Patches, a build recipe and a demo for building shirudo from source
 on Debian 12 and running it in a test VM.</p>
+</li>
+<li>
+<a href="https://github.com/culvert-labs/shirudo-go">shirudo-go</a>
+<span class="publisher">culvert-labs</span>
+<p>A Go package that reads the host, the roles and the verdict from a
+saved <code>shirudo status --json</code> report.</p>
+</li>
+<li>
+<a href="https://github.com/stevencoutts/shirudo-manager">shirudo-manager</a>
+<span class="publisher">stevencoutts</span>
+<p>A web app for a lab: it shows the status and the upatches of each
+target, loads a signed upatch, and unloads one once the operator has
+signed the directive.</p>
+</li>
+<li>
+<a href="https://github.com/momokii/shirudo-poc">shirudo-poc</a>
+<span class="publisher">momokii</span>
+<p>A lab in Docker and QEMU: it boots a bpf-next target, loads a signed
+upatch, shows the mitigation of CVE-2026-31431 and verifies the TPM
+evidence.</p>
+</li>
+<li>
+<a href="https://github.com/culvert-labs/shirudo-python">shirudo-python</a>
+<span class="publisher">culvert-labs</span>
+<p>A Python package that reads a saved
+<code>shirudo status --json</code> report: the verdict, and the
+conditions, keyrings, counters and loaded upatches behind it.</p>
 </li>
 <li>
 <a href="https://shirudo.today/">shirudo.today</a>
