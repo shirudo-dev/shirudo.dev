@@ -1,0 +1,73 @@
+target# cd /workspace/shirudo/upatches/java-sql-inj
+target# sh sql_inj_vuln "x' OR 1=1 --"
+[App] Starting application...
+[App] Simulating HTTP Request payload: x' OR 1=1 --
+[App] Preparing to call statement.executeQuery()...
+[App] Query completed successfully! Result rows:
+  -> Found User: admin
+operator$ cat upatches/java-sql-inj/agent/src/main/java/com/security/rasp/SqlInjectionAdvisor.java
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2026 Authors of shirudo
+
+package com.security.rasp;
+
+import net.bytebuddy.asm.Advice;
+import java.util.regex.Pattern;
+
+public class SqlInjectionAdvisor {
+
+    // A structural pattern of typical SQL injection: a quote ending a
+    // literal before a comment, or a tautology such as OR 1=1.
+    private static final Pattern SQLI_PATTERN = Pattern.compile(
+            "(['\"]\\s*--)|(\\b(OR|AND)\\b\\s+\\d+\\s*=\\s*\\d+)",
+            Pattern.CASE_INSENSITIVE
+    );
+
+    @Advice.OnMethodEnter(inline = false)
+    public static void onEnter(@Advice.Argument(0) String sql) {
+        if (sql != null && SQLI_PATTERN.matcher(sql).find()) {
+            System.err.println("[RASP ALERT] SQL Injection Attempt Detected: " + sql);
+            // Block the statement before it reaches the database.
+            throw new SecurityException("Request blocked by RASP: Malicious SQL patterns detected.");
+        }
+    }
+}
+operator$ shirudo bpm build upatches/java-sql-inj --version 1.0.0 --keys-dir "$KEYS"
+/work/shirudo/java-sql-inj-1.0.0.bee
+operator$ shirudo bpm push java-sql-inj-1.0.0.bee oci://127.0.0.1:15444/rasp/java-sql-inj --keys-dir "$KEYS" --new-index
+oci://127.0.0.1:15444/rasp/java-sql-inj:1.0.0 sha256:f45599a10b9071fa9003f0d13365df0e0ffabca37a15c12bfcc0380fce88cc01
+target# shirudo bpm install oci://127.0.0.1:15444/rasp/java-sql-inj:1.0.0
+upatch load: java-sql-inj installed, Java agent 4660710 bytes
+upatch load: java-sql-inj measured, register e5f2ffbbee7f8abf8bc8947b780b9c3210a3f566a3862806f7de08fe2b3b01b5
+bpm install: java-sql-inj 1.0.0 installed from oci://127.0.0.1:15444/rasp/java-sql-inj:1.0.0
+target# shirudo upatch list
+upatches (1):
+  NAME                      LOADED  ARCHIVED  TYPE    KIND  PAYLOAD
+  java-sql-inj              yes     yes       load    java  a55901fec57ea613..
+target# sh sql_inj_vuln "x' OR 1=1 --"
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/run/shirudo-java/java-sql-inj.jar
+[RASP Agent] Initializing SQL Injection Shield...
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction (file:/run/shirudo-java/java-sql-inj.jar)
+WARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[App] Starting application...
+[App] Simulating HTTP Request payload: x' OR 1=1 --
+[App] Preparing to call statement.executeQuery()...
+[RASP ALERT] SQL Injection Attempt Detected: SELECT * FROM users WHERE username = 'x' OR 1=1 --'
+
+[App] !!! BLOCK ACTION TRIGGERED !!!
+[App] RASP safely aborted execution: Request blocked by RASP: Malicious SQL patterns detected.
+target# sh sql_inj_vuln admin
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/run/shirudo-java/java-sql-inj.jar
+[RASP Agent] Initializing SQL Injection Shield...
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction (file:/run/shirudo-java/java-sql-inj.jar)
+WARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[App] Starting application...
+[App] Simulating HTTP Request payload: admin
+[App] Preparing to call statement.executeQuery()...
+[App] Query completed successfully! Result rows:
+  -> Found User: admin
+target#

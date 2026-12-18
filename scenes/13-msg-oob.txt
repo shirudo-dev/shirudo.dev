@@ -1,0 +1,49 @@
+target# cd /workspace/shirudo/build/oob
+target# python3 oob-sequence.py
+send OOB               1
+recv OOB               b'A'
+send OOB               1
+recv OOB               b'A'
+send OOB               1
+recv DONTWAIT          Resource temporarily unavailable
+recv OOB               Invalid argument
+operator$ cd build/oob
+operator$ cat cve-2025-38236-oob.bpf.c
+// SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause
+/*
+ * CVE-2025-38236: refuse recv(MSG_OOB) on AF_UNIX stream sockets, the
+ * path both ends of the use-after-free take, with the error the kernel
+ * gives when no out-of-band byte is waiting.
+ */
+
+#include "vmlinux.h"
+#include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
+
+#define EINVAL	22
+
+char _license[] SEC("license") = "Dual BSD/GPL";
+
+SEC("fmod_ret/unix_stream_recv_urg")
+int BPF_PROG(cve_2025_38236_oob, struct unix_stream_read_state *state,
+	     int ret)
+{
+	return -EINVAL;
+}
+operator$ shirudo build cve-2025-38236-oob.bpf.c --vmlinux vmlinux.h --keys-dir "$KEYS" -o cve-2025-38236-oob.upatch
+build: wrote cve-2025-38236-oob.upatch, upatch cve-2025-38236-oob, 1 program, 0 maps, 0 decoders, 124 loader instructions
+target# shirudo upatch load cve-2025-38236-oob.upatch
+upatch load: signed loader accepted, keyring 302629099, 124 instructions
+upatch load: loader ran, 0 maps and 1 program
+upatch load: program 0 (fmod_ret) pinned at /run/shirudo/bpffs/upatches/cve-2025-38236-oob/link
+upatch load: cve-2025-38236-oob loaded, 1 program, keyring 302629099
+upatch load: cve-2025-38236-oob measured, register 878ab9e27f683c6e0e6b26303ca6e2995a277a9d61deafe949b13dd1f08fa3aa
+target# python3 oob-sequence.py
+send OOB               1
+recv OOB               Invalid argument
+send OOB               1
+recv OOB               Invalid argument
+send OOB               1
+recv DONTWAIT          b'A'
+recv OOB               Invalid argument
+target#

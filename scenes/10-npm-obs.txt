@@ -1,0 +1,17 @@
+target# cd /home/dev/app
+target# sudo -H -u dev npm install esbuild
+
+added 2 packages in 627ms
+target# shirudo upatch map kernel-obs exec --json | jq -r '.records | (map({(.executable.ino): .path}) | add) as $p | .[] | select(.uid == 1001 and (.interpreter | not)) | "\(.pid) \($p[.caller.ino]) -> \(.path)"'
+11352 /usr/lib/cargo/bin/sudo -> /usr/share/nodejs/npm/bin/npm-cli.js
+11352 /usr/share/nodejs/npm/bin/npm-cli.js -> /usr/bin/node
+11363 /usr/bin/node -> /usr/bin/dash
+11364 /usr/bin/dash -> /usr/bin/node
+11371 /usr/bin/node -> /home/dev/app/node_modules/esbuild/bin/esbuild
+target# shirudo upatch map kernel-obs file --json | jq -r '.records[] | select(.euid == 1001) | "\(.pid) \(.mode) \(.path)"'
+11352 r /home/dev/.npmrc
+target# shirudo upatch map kernel-obs net --json | jq -r '.records[] | select(.port == 443) | "\(.pid) \(.proto) \(.address):\(.port) \(.count) connections, \(.rx_bytes) bytes in"'
+11352 tcp 104.16.6.34:443 15 connections, 6220782 bytes in
+target# shirudo upatch map kernel-obs dns --json | jq -r '.records[] | select(.address == "104.16.6.34") | "\(.address) \(.names[].name)"'
+104.16.6.34 registry.npmjs.org
+target#

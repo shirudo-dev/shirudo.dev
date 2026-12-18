@@ -1,0 +1,81 @@
+target# uname -r
+7.4-shirudo-ci-dirtywrap-unfixed-20261218
+target# cd /workspace/shirudo/build/dirtywrap
+target# sha256sum /bin/su
+0b3c9bd237c03647deea16711c7c7559696f56a166e1d4c63dbcf22710b59e43  /bin/su
+target# echo id | sudo -u dev python3 poc/DirtyWrap.py
+uid=0(root) gid=1001(dev) groups=1001(dev)
+target# sha256sum /bin/su
+bbb4ca749c3ffe138c5cf481237cb4f1e5199ceb6e0e2c8af6b232e6678a13e2  /bin/su
+target# echo 3 > /proc/sys/vm/drop_caches
+operator$ cd build/dirtywrap
+operator$ cat dirty-wrap.bpf.c
+// SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause
+/*
+ * CVE-2026-145930 (Dirty Wrap): splice into a kTLS socket leaves the
+ * open record's copy cursor past its last page, and the next send()
+ * copies from there, round the ring into the spliced page-cache page.
+ * Refuse a send into a record whose cursor is not at its end, with an
+ * error tls_sw_sendmsg() returns itself.
+ */
+
+#include "vmlinux.h"
+#include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
+#include <bpf/bpf_core_read.h>
+
+#define EOPNOTSUPP		95
+#define MSG_SPLICE_PAGES	0x8000000
+/* include/linux/skmsg.h: the ring of struct sk_msg_sg */
+#define NR_MSG_FRAG_IDS		18
+
+char _license[] SEC("license") = "Dual BSD/GPL";
+
+SEC("fmod_ret/tls_sw_sendmsg")
+int BPF_PROG(dirty_wrap, struct sock *sk, struct msghdr *msg, size_t size,
+	     int ret)
+{
+	struct inet_connection_sock *icsk = (void *)sk;
+	struct tls_sw_context_tx *tx;
+	struct tls_context *tls;
+	struct tls_rec *rec;
+	u32 end, last, curr, copybreak, len;
+
+	if (msg->msg_flags & MSG_SPLICE_PAGES)
+		return 0;
+	tls = BPF_CORE_READ(icsk, icsk_ulp_data);
+	tx = BPF_CORE_READ(tls, priv_ctx_tx);
+	rec = BPF_CORE_READ(tx, open_rec);
+	if (!rec || !BPF_CORE_READ(rec, msg_plaintext.sg.size))
+		return 0;
+
+	end = BPF_CORE_READ(rec, msg_plaintext.sg.end);
+	last = end ? end - 1 : NR_MSG_FRAG_IDS - 1;
+	if (last >= NR_MSG_FRAG_IDS)
+		return 0;
+	curr = BPF_CORE_READ(rec, msg_plaintext.sg.curr);
+	copybreak = BPF_CORE_READ(rec, msg_plaintext.sg.copybreak);
+	len = BPF_CORE_READ(rec, msg_plaintext.sg.data[last].length);
+	if (curr == last && copybreak == len)
+		return 0;
+	return -EOPNOTSUPP;
+}
+operator$ shirudo build dirty-wrap.bpf.c --vmlinux vmlinux.h --keys-dir "$KEYS" -o dirty-wrap.upatch
+build: wrote dirty-wrap.upatch, upatch dirty-wrap, 1 program, 0 maps, 0 decoders, 124 loader instructions
+target# shirudo upatch load dirty-wrap.upatch
+upatch load: signed loader accepted, keyring 613408083, 124 instructions
+upatch load: loader ran, 0 maps and 1 program
+upatch load: program 0 (fmod_ret) pinned at /run/shirudo/bpffs/upatches/dirty-wrap/link
+upatch load: dirty-wrap loaded, 1 program, keyring 613408083
+upatch load: dirty-wrap measured, register b437771daf6ee632688429e9c2ac1d780156aa78958f915e770a4e325a9b7069
+target# echo id | sudo -u dev python3 poc/DirtyWrap.py
+Traceback (most recent call last):
+  File "/workspace/shirudo/build/dirtywrap/poc/DirtyWrap.py", line 152, in <module>
+    sock.send(PAYLOAD[pos:pos + n], MSG_MORE)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 95] Operation not supported
+target# sha256sum /bin/su
+0b3c9bd237c03647deea16711c7c7559696f56a166e1d4c63dbcf22710b59e43  /bin/su
+target# sudo -u dev python3 ktls-send.py
+489 bytes sent, 547 bytes on the wire in 2 TLS records
+target#

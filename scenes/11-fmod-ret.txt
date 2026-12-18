@@ -1,0 +1,49 @@
+target# R=/workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer
+target# strace -qq -e trace=splice python3 $R/cve-2026-31431-splice-probe.py
+splice(5, NULL, 4, NULL, 32, 0)         = 32
+SPLICE_OK
+operator$ cd build/alg-fmod
+operator$ cat cve-2026-31431-fmod.bpf.c
+// SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause
+/*
+ * CVE-2026-31431: fail a zero-copy splice into an AF_ALG socket where
+ * af_alg_sendmsg() takes it, with an error the function returns itself.
+ */
+
+#include "vmlinux.h"
+#include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
+
+#define EINVAL			22
+/* include/linux/socket.h, a flag only the kernel sets */
+#define MSG_SPLICE_PAGES	0x8000000
+
+char _license[] SEC("license") = "Dual BSD/GPL";
+
+SEC("fmod_ret/af_alg_sendmsg")
+int BPF_PROG(cve_2026_31431_fmod, struct socket *sock, struct msghdr *msg,
+	     size_t size, unsigned int ivsize, int ret)
+{
+	if (msg->msg_flags & MSG_SPLICE_PAGES)
+		return -EINVAL;
+	return 0;
+}
+operator$ shirudo build cve-2026-31431-fmod.bpf.c --vmlinux vmlinux.h --keys-dir "$KEYS" -o cve-2026-31431-fmod.upatch
+build: wrote cve-2026-31431-fmod.upatch, upatch cve-2026-31431-fmod, 1 program, 0 maps, 0 decoders, 124 loader instructions
+target# cd /workspace/shirudo/build/alg-fmod
+target# shirudo upatch load cve-2026-31431-fmod.upatch
+upatch load: signed loader accepted, keyring 302629099, 124 instructions
+upatch load: loader ran, 0 maps and 1 program
+upatch load: program 0 (fmod_ret) pinned at /run/shirudo/bpffs/upatches/cve-2026-31431-fmod/link
+upatch load: cve-2026-31431-fmod loaded, 1 program, keyring 302629099
+upatch load: cve-2026-31431-fmod measured, register 82c2bb0f5565044be1fd27451945e9e7173b2e604c153f94f8c595beb71c071f
+target# strace -qq -e trace=splice python3 $R/cve-2026-31431-splice-probe.py
+splice(5, NULL, 4, NULL, 32, 0)         = -1 EINVAL (Invalid argument)
+UNSUPPORTED
+operator$ sed 's/return -EINVAL/return -1/' cve-2026-31431-fmod.bpf.c > wrong-errno.bpf.c
+operator$ shirudo build wrong-errno.bpf.c --vmlinux vmlinux.h --keys-dir "$KEYS" -o wrong-errno.upatch
+build: wrote wrong-errno.upatch, upatch wrong-errno, 1 program, 0 maps, 0 decoders, 124 loader instructions
+target# shirudo upatch load wrong-errno.upatch 2>&1 | grep -E 'returned|At program exit'
+upatch: the signed loader returned -22
+At program exit the register R0 should be 0 or one of -22,-16,-14,-12
+target#
