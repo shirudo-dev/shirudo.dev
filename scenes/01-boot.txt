@@ -1,0 +1,250 @@
+Welcome to Ubuntu 24.04.1 LTS dracut-060+5-1ubuntu3.4 (Initramfs)!
+
+systemd[1]: systemd 255.4-1ubuntu8.18 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified)
+systemd[1]: Detected virtualization kvm.
+systemd[1]: Detected architecture x86-64.
+systemd[1]: Running in initrd.
+systemd[1]: No hostname configured, using default hostname.
+systemd[1]: Hostname set to <localhost>.
+systemd[1]: Initializing machine ID from random generator.
+[  OK  ] Started systemd-ask-password-conso…equests to Console Directory Watch.systemd[1]: Queued start job for default target initrd.target.
+systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+
+         Expecting device dev-vda1.device - /dev/vda1...
+[  OK  ] Reached target initrd-usr-fs.target - Initrd /usr File System.
+[  OK  ] Reached target paths.target - Path Units.
+[  OK  ] Reached target slices.target - Slice Units.systemd[1]: Expecting device dev-vda1.device - /dev/vda1...
+systemd[1]: Reached target initrd-usr-fs.target - Initrd /usr File System.
+systemd[1]: Reached target paths.target - Path Units.
+systemd[1]: Reached target slices.target - Slice Units.
+
+[  OK  ] Reached target swap.target - Swaps.
+[  OK  ] Reached target timers.target - Timer Units.
+[  OK  ] Listening on systemd-journald-dev-…socket - Journal Socket (/dev/log).systemd[1]: Reached target swap.target - Swaps.
+systemd[1]: Reached target timers.target - Timer Units.
+systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+
+[  OK  ] Listening on systemd-journald.socket - Journal Socket.
+[  OK  ] Listening on systemd-udevd-control.socket - udev Control Socket.
+[  OK  ] Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[  OK  ] Reached target sockets.target - Socket Units.systemd[1]: Listening on systemd-journald.socket - Journal Socket.
+systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+systemd[1]: Reached target sockets.target - Socket Units.
+
+systemd[1]: dracut-cmdline-ask.service - dracut ask for additional cmdline parameters was skipped because no trigger condition checks were met.
+         Starting dracut-cmdline.service - dracut cmdline hook...
+systemd[1]: Starting dracut-cmdline.service - dracut cmdline hook...
+systemd[1]: kmod-static-nodes.service - Create List of Static Device Nodes was skipped because of an unmet condition check (ConditionFileNotEmpty=/lib/modules/7.4-shirudo-ci-20261218/modules.devname).
+systemd[1]: Starting systemd-journald.service - Journal Service...
+         Starting systemd-journald.service - Journal Service...
+         Starting systemd-modules-load.service - Load Kernel Modules...
+         Starting systemd-tmpfiles-setup-de… Device Nodes in /dev gracefully...
+systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+systemd[1]: systemd-pcrphase-initrd.service - TPM2 PCR Barrier (initrd) was skipped because of an unmet condition check (ConditionSecurity=measured-uki).
+systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+systemd-journald[92]: Collecting audit messages is disabled.
+systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+[  OK  ] Finished systemd-modules-load.service - Load Kernel Modules.
+         Starting systemd-sysctl.service - Apply Kernel Variables...
+systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+[  OK  ] Started systemd-journald.service - Journal Service.
+systemd[1]: Started systemd-journald.service - Journal Service.
+[  OK  ] Finished dracut-cmdline.service - dracut cmdline hook.
+[  OK  ] Finished systemd-tmpfiles-setup-de…ic Device Nodes in /dev gracefully.
+         Starting systemd-sysusers.service - Create System Users...
+[  OK  ] Finished systemd-sysctl.service - Apply Kernel Variables.
+[  OK  ] Finished systemd-sysusers.service - Create System Users.
+         Starting systemd-tmpfiles-setup-de…eate Static Device Nodes in /dev...
+[  OK  ] Finished systemd-tmpfiles-setup-de…Create Static Device Nodes in /dev.
+[  OK  ] Reached target local-fs-pre.target…Preparation for Local File Systems.
+[  OK  ] Reached target local-fs.target - Local File Systems.
+         Starting systemd-tmpfiles-setup.se…e Volatile Files and Directories...
+         Starting systemd-udevd.service - R…ager for Device Events and Files...
+[  OK  ] Finished systemd-tmpfiles-setup.se…ate Volatile Files and Directories.
+[  OK  ] Started systemd-udevd.service - Ru…anager for Device Events and Files.
+         Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+[  OK  ] Finished systemd-udev-trigger.service - Coldplug All udev Devices.
+[  OK  ] Reached target sysinit.target - System Initialization.
+[  OK  ] Reached target basic.target - Basic System.
+[  OK  ] Reached target remote-fs-pre.targe…reparation for Remote File Systems.
+[  OK  ] Reached target remote-fs.target - Remote File Systems.
+[  OK  ] Found device dev-vda1.device - /dev/vda1.
+[  OK  ] Reached target initrd-root-device.target - Initrd Root Device.
+         Starting systemd-fsck-root.service - File System Check on /dev/vda1...
+[  OK  ] Finished systemd-fsck-root.service - File System Check on /dev/vda1.
+         Mounting sysroot.mount - /sysroot...
+[  OK  ] Mounted sysroot.mount - /sysroot.
+[  OK  ] Reached target initrd-root-fs.target - Initrd Root File System.
+EXT4-fs (vda1): mounted filesystem d49dc942-4b60-458f-8636-2d5210309304 r/w with ordered data mode. Quota mode: disabled.
+         Starting initrd-parse-etc.service …ints Configured in the Real Root...
+         Starting shirudo-test-seed.service…root file system with the bundle...
+[  OK  ] Finished initrd-parse-etc.service …points Configured in the Real Root.
+[  OK  ] Reached target initrd-fs.target - Initrd File Systems.
+[  OK  ] Finished shirudo-test-seed.service…e root file system with the bundle.
+         Starting shirudo-initrd.service - …ind the register from the initrd...
+EXT4-fs (vda1): re-mounted d49dc942-4b60-458f-8636-2d5210309304.
+loop0: detected capacity change from 0 to 131072
+loop1: detected capacity change from 0 to 1040
+EXT4-fs (dm-0): mounted filesystem 45df8ee3-7115-4665-b391-a438fe9f36ec ro without journal. Quota mode: disabled.
+loop2: detected capacity change from 0 to 2048
+loop3: detected capacity change from 0 to 32
+EXT4-fs (dm-1): mounted filesystem 4e4e59ee-f4d8-4b95-9505-7b51b9290769 ro without journal. Quota mode: disabled.
+EXT4-fs (dm-1): unmounting filesystem 4e4e59ee-f4d8-4b95-9505-7b51b9290769.
+EXT4-fs (dm-0): unmounting filesystem 45df8ee3-7115-4665-b391-a438fe9f36ec.
+loop0: detected capacity change from 0 to 131072
+loop1: detected capacity change from 0 to 1040
+EXT4-fs (dm-0): mounted filesystem 45df8ee3-7115-4665-b391-a438fe9f36ec ro without journal. Quota mode: disabled.
+loop2: detected capacity change from 0 to 2048
+loop3: detected capacity change from 0 to 32
+EXT4-fs (dm-1): mounted filesystem 4e4e59ee-f4d8-4b95-9505-7b51b9290769 ro without journal. Quota mode: disabled.
+[  OK  ] Finished shirudo-initrd.service - … bind the register from the initrd.
+[  OK  ] Reached target initrd.target - Initrd Default Target.
+         Starting initrd-cleanup.service - …ing Up and Shutting Down Daemons...
+[  OK  ] Stopped target initrd.target - Initrd Default Target.
+[  OK  ] Stopped target basic.target - Basic System.
+[  OK  ] Stopped target initrd-root-device.target - Initrd Root Device.
+[  OK  ] Stopped target initrd-usr-fs.target - Initrd /usr File System.
+[  OK  ] Stopped target paths.target - Path Units.
+[  OK  ] Stopped systemd-ask-password-conso…equests to Console Directory Watch.
+[  OK  ] Stopped target remote-fs.target - Remote File Systems.
+[  OK  ] Stopped target remote-fs-pre.targe…reparation for Remote File Systems.
+[  OK  ] Stopped target slices.target - Slice Units.
+[  OK  ] Stopped target sockets.target - Socket Units.
+[  OK  ] Stopped target sysinit.target - System Initialization.
+[  OK  ] Stopped target swap.target - Swaps.
+[  OK  ] Stopped target timers.target - Timer Units.
+[  OK  ] Stopped dracut-cmdline.service - dracut cmdline hook.
+[  OK  ] Stopped shirudo-initrd.service - s… bind the register from the initrd.
+[  OK  ] Stopped systemd-sysctl.service - Apply Kernel Variables.
+[  OK  ] Stopped systemd-modules-load.service - Load Kernel Modules.
+[  OK  ] Stopped systemd-tmpfiles-setup.ser…ate Volatile Files and Directories.
+[  OK  ] Stopped target local-fs.target - Local File Systems.
+[  OK  ] Stopped target local-fs-pre.target…Preparation for Local File Systems.
+[  OK  ] Stopped systemd-udev-trigger.service - Coldplug All udev Devices.
+         Stopping systemd-udevd.service - R…ager for Device Events and Files...
+[  OK  ] Finished initrd-cleanup.service - …aning Up and Shutting Down Daemons.
+[  OK  ] Stopped systemd-udevd.service - Ru…anager for Device Events and Files.
+[  OK  ] Closed systemd-udevd-control.socket - udev Control Socket.
+[  OK  ] Closed systemd-udevd-kernel.socket - udev Kernel Socket.
+         Starting initrd-udevadm-cleanup-db.service - Cleanup udev Database...
+[  OK  ] Stopped systemd-tmpfiles-setup-dev…Create Static Device Nodes in /dev.
+[  OK  ] Stopped systemd-sysusers.service - Create System Users.
+[  OK  ] Stopped systemd-tmpfiles-setup-dev…ic Device Nodes in /dev gracefully.
+[  OK  ] Finished initrd-udevadm-cleanup-db.service - Cleanup udev Database.
+[  OK  ] Reached target initrd-switch-root.target - Switch Root.
+         Starting initrd-switch-root.service - Switch Root...
+systemd-journald[92]: Received SIGTERM from PID 1 (systemd).
+systemd[1]: Failed to find module 'autofs4'
+
+Welcome to Ubuntu 26.04.1 LTS!
+target# journalctl -b -u shirudo-initrd.service -o cat --no-pager
+Starting shirudo-initrd.service - shirudo: bring up the BPF LSM and bind the register from the initrd...
+initrd: /sysroot/var/lib/shirudo bound writable at /var/lib/shirudo for config recovery
+init: mounted the private bpffs at /run/shirudo/bpffs, mode 0700, nosuid, nodev, noexec
+init: bpf keyring 539461190: /run/shirudo/runtime/keys/cert.der enrolled as key 501330814
+init: bpf keyring 539461190: keys/trusted/230c5e08e639ba91e26c697768660cb35a434c0d99f511108eae294bdd92c5a2.der enrolled as key 462692604
+init: bpf keyring 539461190: 2 certificates enrolled and sealed
+init: bpf2 and seal attached: the lsm/bpf gate is live and writable state is sealed
+boot-restore: re-applying 5 upatches from /var/lib/shirudo/upatches
+upatch load: signed loader accepted, keyring 539461190, 1176 instructions
+upatch load: loader ran, 5 maps and 12 programs
+upatch load: program 0 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_0
+upatch load: program 1 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_1
+upatch load: program 2 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_2
+upatch load: program 3 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_3
+upatch load: program 4 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_4
+upatch load: program 5 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_5
+upatch load: program 6 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_6
+upatch load: program 7 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_7
+upatch load: program 8 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_8
+upatch load: program 9 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_9
+upatch load: program 10 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_10
+upatch load: program 11 (lsm) pinned at /run/shirudo/bpffs/upatches/app-sandbox/link_11
+upatch load: map 2 (sandbox_label) pinned at /run/shirudo/bpffs/upatches/app-sandbox/maps/sandbox_label
+upatch: cannot label /usr/sbin/httpd for policy apache: No such file or directory
+upatch: cannot label /usr/local/apache2/bin/httpd for policy apache: No such file or directory
+upatch: cannot label /usr/sbin/php-fpm* for policy php-fpm: no regular file matches
+upatch: cannot label /usr/local/sbin/php-fpm for policy php-fpm: No such file or directory
+upatch load: app-sandbox loaded, 12 programs, keyring 539461190
+upatch load: signed loader accepted, keyring 539461190, 124 instructions
+upatch load: loader ran, 0 maps and 1 program
+upatch load: program 0 (lsm) pinned at /run/shirudo/bpffs/upatches/cve-2026-31431-splice/link
+upatch load: cve-2026-31431-splice loaded, 1 program, keyring 539461190
+upatch load: signed loader accepted, keyring 539461190, 208 instructions
+upatch load: loader ran, 2 maps and 1 program
+upatch load: program 0 (raw_tracepoint) pinned at /run/shirudo/bpffs/upatches/exec-count/link
+upatch load: map 0 (execs) pinned at /run/shirudo/bpffs/upatches/exec-count/maps/execs
+upatch load: exec-count loaded, 1 program, keyring 539461190
+upatch load: java-base64 installed, Java agent 7592 bytes
+upatch load: signed loader accepted, keyring 539461190, 294 instructions
+upatch load: loader ran, 5 maps and 2 programs
+upatch load: program 0 (uprobe) pinned at /run/shirudo/bpffs/upatches/tls-pqc-kex/link_0
+upatch load: program 1 (uprobe) pinned at /run/shirudo/bpffs/upatches/tls-pqc-kex/link_1
+upatch load: map 0 (handshakes) pinned at /run/shirudo/bpffs/upatches/tls-pqc-kex/maps/handshakes
+upatch load: map 3 (kex) pinned at /run/shirudo/bpffs/upatches/tls-pqc-kex/maps/kex
+upatch load: tls-pqc-kex loaded, 2 programs, keyring 539461190
+boot-restore: 5 upatches re-applied
+tpm: register bound in the initrd and extended (index 0x01818E00, PCR 9 anchored, 5 upatches in set)
+tpm: PCR 11 holds no phase measurement; systemd measures enter-initrd only for a measured UKI boot, so a verifier cannot pin this binding to the initrd by it
+init: complete (LSM active, writable state sealed)
+Pre-flight checks (13):
+  OK    the authenticated image settings load
+  OK    init runs as root
+  OK    the BPF LSM is active
+  OK    the kernel supports bpffs
+  OK    the kernel has the signed-loader interface
+  OK    the kernel has every LSM hook shirudo attaches to
+  OK    the kernel checks module signatures or loads none
+  OK    the primary certificate exists
+  OK    every trusted certificate holds an ML-DSA-87 key
+  OK    the kernel can parse every trusted certificate
+  OK    the kernel has keyrings and a .bpf keyring
+  OK    the embedded enforcement objects are present
+  OK    a TPM 2.0 answers
+Verdict:               OK
+Finished shirudo-initrd.service - shirudo: bring up the BPF LSM and bind the register from the initrd.
+shirudo-initrd.service: Deactivated successfully.
+Stopped shirudo-initrd.service - shirudo: bring up the BPF LSM and bind the register from the initrd.
+target# shirudo status
+Host:                  quickstart
+Roles:                 target
+Status:                ok
+Version ID:            7165147fc553a5b4b98d47992352f31e537cfd05f625fbfee4df1b0fbfc7b7d9
+Initialized:           2026-12-18T20:03:57Z, in the initrd
+
+Conditions:
+  TYPE               STATUS  DETAIL
+  LsmAttached        OK      lsm/bpf link present and pinned
+  KeyringSealed      OK      bpf serial 539461190, dm-verity serial 259514598, pins match
+  ChainIntact        OK      live register equals the eventlog replay
+  UpatchesMeasured   OK      every pinned or archived upatch is in this boot's records
+  TpmMeasured        OK      NV index 0x01818E00 readable
+  ConfigActive       OK      config f606b7d28442.. is active
+  XdpCovered         OK      every device an XDP upatch selects runs it
+  BinariesCovered    OK      every labeled or probed file has its label or its probes
+  TreeApplied        OK      no operation left incomplete
+
+Tamper attempts (this boot):
+  COUNTER               COUNT  MEANING
+  LoadNotLoader            33  program load that is not a signed loader
+  MapCreate                 1  map creation by another executable
+  BpfCommand               12  detach, update, delete or unclassified bpf() command
+
+Integrity attempts (this boot):
+  none
+
+Loaded upatches (5):
+  NAME                      LOCATION                       MAPS  MISSED  AGE
+  app-sandbox               lsm/bprm_check_security           1    none  1m
+  cve-2026-31431-splice     lsm/socket_sendmsg                0    none  1m
+  exec-count                tracing/btf_trace_sched_process_exec      1       0  1m
+  tls-pqc-kex               uprobe//usr/lib/x86_64-linux-gnu/libssl.so.3+0x35920      2    none  1m
+  java-base64               java                              0    none  1m
+
+Events (this boot, 1):
+  TIME                  TYPE           NAME  DIGEST
+  2026-12-18T20:03:57Z  init           -     9cbefee7b1244941..
+
+Folded: keyrings, TPM measurement, config, upatch tree, assets (--show-full)
+target#

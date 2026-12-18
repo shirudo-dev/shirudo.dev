@@ -1,12 +1,21 @@
 /* SPDX-License-Identifier: BSD-2-Clause */
 /* Copyright (c) 2026 Authors of shirudo */
 
-/* The palette and fonts of the documentation theme at docs.shirudo.dev,
- * in one centered column: the logo, what shirudo is, then the pages of
- * the project as an index of links. build.py reads the colors below for
- * the brand page and compares them with the documentation theme. */
+/* The palette, fonts, bar and text of the documentation theme at
+ * docs.shirudo.dev, so that a reader who follows a link between the two
+ * stays on the same page frame. build.py reads the colors below for the
+ * brand page and compares them with the documentation theme. */
 
 :root {
+  --bar: #000;
+  --bar-fg: #b4bcc7;
+  --bar-hi: #fff;
+  --bar-dim: #7d8693;
+  --bar-field: #15181d;
+  --bar-line: #2a2f37;
+  --logo-light-back: none;
+  --logo-dark-back: block;
+
   --bg: #fff;
   --soft: #f4f6f8;
   --fg: #171b22;
@@ -18,29 +27,49 @@
   /* A terminal is dark in both themes, as in the documentation. */
   --code-bg: #0d1117;
   --code-fg: #e3e8ee;
-  --prompt: #efb35c;
-  --ok: #1baf7a;
 
   /* The backgrounds the two versions of a logo are made for. */
   --tile-light: #fff;
   --tile-dark: #000;
 
-  /* Which of the two logos in the header shows. */
-  --on-light: block;
-  --on-dark: none;
+  /* The roles of Documentation/figures/shirudo-figure.sty, which the
+   * inlined figure of the front page takes its colors from. */
+  --fig-ink: var(--fg);
+  --fig-muted: var(--muted);
+  --fig-line: #8a93a0;
+  --fig-grid: var(--line);
+  --fig-axis: #c3c9d1;
+  --fig-accent: var(--accent);
+  --fig-s1: #2a78d6;
+  --fig-s2: #eb6834;
+  --fig-s3: #1baf7a;
+  --fig-s4: #eda100;
+  --fig-free: #dde2e8;
+  --fig-on: #fff;
 
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "DejaVu Sans Mono",
     Menlo, Consolas, monospace;
-  --width: 45rem;
+
+  /* The front page: the width of its bands, and their side gutter. */
+  --wide: 1080px;
+  --gutter: max(20px, calc((100% - var(--wide)) / 2));
   color-scheme: light;
 }
 
 /* The theme follows the system. A data-theme attribute on the root
- * element, as the documentation sets for its toggle, overrides it. */
+ * element, which the toggle in the bar sets, overrides it. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --bar: #fff;
+    --bar-fg: #5d6675;
+    --bar-hi: #171b22;
+    --bar-dim: #8a93a0;
+    --bar-field: #f4f6f8;
+    --bar-line: #e2e6eb;
+    --logo-light-back: block;
+    --logo-dark-back: none;
     --bg: #0e1116;
     --soft: #161b22;
     --fg: #e4e8ee;
@@ -49,13 +78,25 @@
     --accent: #e8899f;
     --accent-soft: #3a1b25;
     --code-bg: #080a0d;
-    --on-light: none;
-    --on-dark: block;
+    --fig-axis: #39414c;
+    --fig-s1: #3987e5;
+    --fig-s2: #d95926;
+    --fig-s3: #199e70;
+    --fig-s4: #c98500;
+    --fig-free: #2f3640;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
+  --bar: #fff;
+  --bar-fg: #5d6675;
+  --bar-hi: #171b22;
+  --bar-dim: #8a93a0;
+  --bar-field: #f4f6f8;
+  --bar-line: #e2e6eb;
+  --logo-light-back: block;
+  --logo-dark-back: none;
   --bg: #0e1116;
   --soft: #161b22;
   --fg: #e4e8ee;
@@ -64,8 +105,48 @@
   --accent: #e8899f;
   --accent-soft: #3a1b25;
   --code-bg: #080a0d;
-  --on-light: none;
-  --on-dark: block;
+  --fig-axis: #39414c;
+  --fig-s1: #3987e5;
+  --fig-s2: #d95926;
+  --fig-s3: #199e70;
+  --fig-s4: #c98500;
+  --fig-free: #2f3640;
+  color-scheme: dark;
+}
+
+/* The front page is black in both themes, with the text colors of the
+ * dark theme and its lines in the color of the line under the black
+ * bar. Its bar is the black one of the light theme in both themes, so
+ * the toggle there changes no color, only the theme of the other
+ * pages. The roles of the figure are set again here, because a
+ * variable that names another one takes its value where it is set. */
+:root.home {
+  --bar: #000;
+  --bar-fg: #b4bcc7;
+  --bar-hi: #fff;
+  --bar-dim: #7d8693;
+  --bar-field: #15181d;
+  --bar-line: #2a2f37;
+  --logo-light-back: none;
+  --logo-dark-back: block;
+  --bg: #000;
+  --soft: #0b0d11;
+  --fg: #e4e8ee;
+  --muted: #9ba5b3;
+  --line: #2a2f37;
+  --accent: #e8899f;
+  --accent-soft: #2a141b;
+  --code-bg: #080a0d;
+  --fig-ink: var(--fg);
+  --fig-muted: var(--muted);
+  --fig-grid: var(--line);
+  --fig-accent: var(--accent);
+  --fig-axis: #39414c;
+  --fig-s1: #3987e5;
+  --fig-s2: #d95926;
+  --fig-s3: #199e70;
+  --fig-s4: #c98500;
+  --fig-free: #2f3640;
   color-scheme: dark;
 }
 
@@ -75,101 +156,235 @@
 
 html {
   background: var(--bg);
+  scroll-padding-top: 72px;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  margin: 0 auto;
-  max-width: var(--width);
-  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
-  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+  margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 1.0625rem/1.6 var(--sans);
+  font: 400 15px/1.65 var(--sans);
+  overflow-x: clip;
 }
 
-a {
+a,
+a:visited {
   color: var(--accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.15em;
+  text-decoration: none;
 }
 
 a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration: underline;
 }
 
 a:focus-visible,
-[tabindex]:focus-visible {
+button:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 3px;
 }
 
-/* Header and footer */
-
-.top {
-  padding-block: 4rem 3rem;
+code,
+pre,
+kbd {
+  font-family: var(--mono);
 }
 
-/* The logo keeps to the width of a narrow screen. */
+/* Read by screen readers, not shown. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The bar, as the documentation has it, with the pages of the site
+ * after the logo. */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bar);
+  border-bottom: 1px solid var(--bar-line);
+}
+
+.bar-in {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+  padding: 0 20px;
+}
+
 .brand {
-  display: block;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand .logo {
+  height: 21px;
+  width: auto;
+  display: var(--logo-light-back);
+}
+
+.brand .logo.on-dark {
+  display: var(--logo-dark-back);
+}
+
+.links {
+  display: flex;
+  gap: 18px;
+  padding-left: 22px;
+  border-left: 1px solid var(--bar-line);
+}
+
+.links a,
+.links a:visited,
+.gh,
+.gh:visited {
+  color: var(--bar-fg);
+  font-size: 13.5px;
+}
+
+.links a:hover,
+.links a[aria-current],
+.gh:hover {
+  color: var(--bar-hi);
+  text-decoration: none;
+}
+
+.tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.search {
+  position: relative;
+  margin: 0;
+}
+
+.search input {
+  width: 260px;
+  background: var(--bar-field);
+  border: 1px solid var(--bar-line);
+  color: var(--bar-hi);
+  border-radius: 6px;
+  padding: 6px 30px 6px 10px;
+  font: 400 13px var(--sans);
+}
+
+.search input::placeholder {
+  color: var(--bar-dim);
+}
+
+.search kbd {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--bar-dim);
+}
+
+.theme-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--bar-fg);
+  font: 400 13.5px var(--sans);
+}
+
+.theme-toggle:hover {
+  color: var(--bar-hi);
+}
+
+@media (max-width: 860px) {
+  .bar-in {
+    padding: 0 16px;
+  }
+
+  .search input {
+    width: 160px;
+  }
+
+  .gh {
+    display: none;
+  }
+}
+
+/* A phone keeps the logo, the documentation and the toggle; the other
+ * pages are in the index of the front page. The menu needs 680px. */
+@media (max-width: 680px) {
+  .links .wide {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .search {
+    display: none;
+  }
+}
+
+/* Pages of text, in the column of a page of the documentation. */
+
+.page main {
+  max-width: 880px;
   margin: 0 auto;
-  width: min(100%, 23rem);
+  padding: 28px 20px 56px;
 }
 
-.logo {
-  width: 100%;
-  height: auto;
+/* A link in running text is underlined, as in the documentation; one in
+ * a list of links is not. */
+main p a,
+article li a,
+figcaption a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
-.logo.on-light {
-  display: var(--on-light);
+.news a,
+.projects a {
+  text-decoration: none;
 }
 
-.logo.on-dark {
-  display: var(--on-dark);
+.news a:hover,
+.projects a:hover {
+  text-decoration: underline;
 }
-
-footer {
-  margin-top: 4rem;
-  padding-block: 1rem 3rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-footer p {
-  margin: 0.25rem 0;
-}
-
-footer a {
-  color: var(--muted);
-}
-
-/* Text */
 
 h1 {
-  margin: 0 auto 1.75rem;
-  max-width: 34rem;
-  font-size: clamp(1.85rem, 1.4rem + 2vw, 2.4rem);
-  font-weight: 500;
+  margin: 0 0 6px;
+  font-size: 2rem;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  text-align: center;
   text-wrap: balance;
 }
 
 h2 {
-  margin: 2.75rem 0 0.75rem;
-  font-size: 1.25rem;
+  margin: 2.1em 0 0.5em;
+  font-size: 1.3rem;
   font-weight: 600;
   line-height: 1.3;
 }
 
 h3 {
-  margin: 2rem 0 0.5rem;
-  font-size: 1.0625rem;
+  margin: 1.5em 0 0.35em;
+  font-size: 1.02rem;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -178,65 +393,53 @@ main p,
 main ul,
 main ol,
 main blockquote {
-  margin: 0 0 1rem;
+  margin: 0 0 1em;
 }
 
 main ul,
 main ol {
-  padding-left: 1.4rem;
+  padding-left: 1.3em;
 }
 
 main li {
-  margin: 0.3rem 0;
+  margin: 0.2em 0;
 }
 
 main li > p {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.4em;
 }
 
 main li > ul,
 main li > ol {
-  margin: 0.3rem 0;
+  margin: 0.2em 0;
 }
 
 blockquote {
-  padding-left: 1rem;
+  padding-left: 1em;
   border-left: 2px solid var(--line);
   color: var(--muted);
 }
 
 hr {
-  margin: 3rem auto;
-  width: 40%;
+  margin: 3rem 0;
   height: 0;
   border: 0;
   border-top: 1px solid var(--line);
-}
-
-code,
-pre {
-  font-family: var(--mono);
 }
 
 code {
   font-size: 0.9em;
 }
 
-:not(pre) > code {
-  padding: 0.1em 0.3em;
-  border-radius: 0.25rem;
-  background: var(--soft);
-}
-
 pre {
-  margin: 0 0 1rem;
-  padding: 0.9rem 1.1rem;
+  margin: 10px 0 18px;
+  padding: 12px 14px;
   overflow-x: auto;
-  border-radius: 0.5rem;
+  border-radius: 8px;
   background: var(--code-bg);
   color: var(--code-fg);
-  font-size: 0.8125rem;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.65;
 }
 
 pre code {
@@ -244,21 +447,27 @@ pre code {
 }
 
 figure {
-  margin: 2rem 0;
+  margin: 20px 0;
 }
 
-/* The demo video keeps to the column, as the rest of the page does. */
+figure svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* The demo video keeps to its column, as the rest of the page does. */
 video.demo {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 6px;
-}
-
-figcaption {
-  margin-top: 0.5rem;
-  color: var(--muted);
-  font-size: 0.9rem;
+  border-radius: 8px;
 }
 
 /* A table wider than a narrow screen scrolls by itself. */
@@ -267,39 +476,176 @@ figcaption {
   overflow-x: auto;
 }
 
+.meta {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.source {
+  margin-top: 48px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+article img {
+  max-width: 100%;
+  height: auto;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 14px 0 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.page .foot {
+  width: calc(100% - 40px);
+}
+
+.foot a,
+.foot a:visited {
+  color: var(--muted);
+}
+
 /* Front page */
+
+/* The shield: the symbol of the logo in characters, on the black of
+ * the page. The font size keeps the field of ART_COLS by ART_ROWS
+ * characters of build.py on the screen, as wide as the column and so
+ * high that the text and the buttons below it show on a laptop
+ * screen. */
+.hero {
+  padding: 28px 16px 8px;
+  text-align: center;
+}
+
+.art {
+  overflow: hidden;
+}
+
+.ascii {
+  width: max-content;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+  color: var(--code-fg);
+  font-size: clamp(3.5px, min((100vw - 40px) / 61, (100vh - 340px) / 41), 13px);
+  line-height: 1.2;
+  text-align: left;
+  white-space: pre;
+}
+
+/* A phone shows the shield larger, with the middle 64 of the columns:
+ * .art takes the width of the column and cuts off both sides of the
+ * field. */
+@media (max-width: 640px) {
+  .ascii {
+    position: relative;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+    font-size: clamp(3.5px, (100vw - 32px) / 39, 9px);
+  }
+}
+
+/* The characters stay hidden until site.js draws its first frame, or
+ * for a second and a half if it does not run. */
+.js .ascii {
+  visibility: hidden;
+  animation: show 0s 1.5s forwards;
+}
+
+@keyframes show {
+  to {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .ascii {
+    visibility: visible;
+    animation: none;
+  }
+}
+
+/* The colors of the characters, which site.js sets from its palettes:
+ * four for the shield, three for its rings and two for the line of the
+ * scan, and with an o in front those of the palette that a scan is
+ * replacing. */
+.ascii .g0 { color: var(--g0); }
+.ascii .g1 { color: var(--g1); }
+.ascii .g2 { color: var(--g2); }
+.ascii .g3 { color: var(--g3); }
+.ascii .r1 { color: var(--r1); }
+.ascii .r2 { color: var(--r2); }
+.ascii .r3 { color: var(--r3); }
+.ascii .y1 { color: var(--y1); }
+.ascii .y2 { color: var(--y2); }
+.ascii .og0 { color: var(--og0); }
+.ascii .og1 { color: var(--og1); }
+.ascii .og2 { color: var(--og2); }
+.ascii .og3 { color: var(--og3); }
+.ascii .or1 { color: var(--or1); }
+.ascii .or2 { color: var(--or2); }
+.ascii .or3 { color: var(--or3); }
+.ascii .oy1 { color: var(--oy1); }
+.ascii .oy2 { color: var(--oy2); }
+
+.lead {
+  max-width: 42rem;
+  margin: 32px auto 10px;
+  font-size: 18px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.lead a,
+.lead a:visited {
+  color: inherit;
+  text-decoration-color: var(--accent);
+}
+
+.name {
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 13.5px;
+}
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
-  margin: 2rem 0;
+  gap: 12px;
+  margin: 26px 0 0;
 }
 
-.button {
+.button,
+.button:visited {
   display: inline-block;
-  padding: 0.55rem 1.1rem;
+  padding: 9px 18px;
   border: 1px solid var(--accent);
-  border-radius: 0.375rem;
-  background: var(--accent);
-  color: var(--bg);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: 14px;
   font-weight: 500;
   text-decoration: none;
 }
 
 .button:hover {
-  filter: brightness(1.1);
-}
-
-.button.quiet {
-  background: transparent;
-  color: var(--accent);
-}
-
-.button.quiet:hover {
   background: var(--accent-soft);
-  filter: none;
+  text-decoration: none;
 }
 
 /* A phone has no room for the three on one line: the first takes a
@@ -315,12 +661,219 @@ figcaption {
   }
 }
 
+/* A band of the front page: the width of the page, its content in a
+ * column of --wide. A line across the page, as under the bar, parts it
+ * from the band before it. */
+.band {
+  margin-top: 64px;
+  padding: 64px var(--gutter) 0;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .band {
+    margin-top: 44px;
+    padding-top: 44px;
+  }
+}
+
+.band h2 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+/* A literal keeps on one line, as in the documentation: a name such as
+ * app-sandbox does not break at its hyphen. */
+.band p code {
+  white-space: nowrap;
+}
+
+.sub {
+  max-width: 48rem;
+  color: var(--muted);
+}
+
+/* Use cases, one a row: an arrow in the accent, its title and what it
+ * does. */
+.cases {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cases li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 16.5rem) minmax(0, 1fr);
+  align-items: baseline;
+  padding: 14px 12px;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+}
+
+.cases li::before {
+  content: "\2192";
+  color: var(--accent);
+  font-family: var(--mono);
+  transition: transform 0.15s;
+}
+
+.cases h3 {
+  margin: 0;
+  padding-right: 16px;
+  font-size: 1.05rem;
+}
+
+.cases h3 a,
+.cases h3 a:visited {
+  color: inherit;
+}
+
+/* A row whose title links to a page is that link over its whole area. */
+.cases h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+
+.cases h3 a:focus-visible {
+  outline: none;
+}
+
+.cases li:has(a):hover,
+.cases li:focus-within {
+  background: var(--soft);
+}
+
+.cases li:has(a):hover h3 a,
+.cases li:focus-within h3 a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.cases li:has(a):hover::before,
+.cases li:focus-within::before {
+  transform: translateX(3px);
+}
+
+.cases p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  text-wrap: pretty;
+}
+
+/* Where the first part of a text does not fit on a line, the text
+ * wraps where it has to. */
+@media (max-width: 899px) {
+  .cases br {
+    display: none;
+  }
+}
+
+/* On a narrow screen, the text goes under the title. */
+@media (max-width: 760px) {
+  .cases li {
+    grid-template-columns: 1.6em minmax(0, 1fr);
+    row-gap: 6px;
+    padding: 12px 4px;
+  }
+
+  .cases p {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cases li,
+  .cases li::before {
+    transition: none;
+  }
+}
+
+/* Two columns: text beside a figure, a video or the other text. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: start;
+}
+
+/* The video takes two thirds of the width, so that the text of its
+ * terminal is large enough to read. */
+.split.flip {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+}
+
+.split.flip > div {
+  order: 2;
+}
+
+/* A figure stands further from its text than the gap, in the middle of
+ * the height of the text, and takes two thirds of the width so that its
+ * labels are large enough to read. */
+.split:has(> figure) {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+}
+
+.split > figure {
+  align-self: center;
+  margin: 0;
+  padding-left: 40px;
+}
+
+/* A screen wider than the column and its gutters lets the figure reach
+ * up to 80px into the gutter on its right. */
+@media (min-width: 1240px) {
+  .split > figure {
+    margin-right: calc(-1 * min(80px, (100vw - 1180px) / 2));
+  }
+}
+
+@media (max-width: 860px) {
+  .split,
+  .split.flip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .split.flip > div {
+    order: 0;
+  }
+
+  .split:has(> figure) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split > figure {
+    padding-left: 0;
+  }
+}
+
+/* A phone scrolls the figure sideways rather than shrink its labels
+ * below what can be read. */
+@media (max-width: 640px) {
+  .split > figure {
+    overflow-x: auto;
+  }
+
+  .split > figure svg {
+    min-width: 600px;
+  }
+}
+
 /* News: a date and what was published on it. */
 .news {
   display: grid;
   gap: 0.6rem;
   padding: 0;
   list-style: none;
+}
+
+main .news {
+  padding: 0;
 }
 
 .news li {
@@ -330,8 +883,7 @@ figcaption {
   margin: 0;
 }
 
-.news time,
-.meta {
+.news time {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -341,7 +893,7 @@ figcaption {
 .projects .publisher,
 .projects .also {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 13.5px;
   white-space: nowrap;
 }
 
@@ -361,7 +913,11 @@ figcaption {
 .projects p {
   margin: 0.15rem 0 0.4rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 14px;
+}
+
+.more {
+  font-size: 14px;
 }
 
 /* Community: a project, who maintains it and what it is. */
@@ -372,46 +928,37 @@ figcaption {
   list-style: none;
 }
 
+main .projects {
+  padding: 0;
+}
+
 .projects li {
   margin: 0;
 }
 
-/* What a reader has to know before the rest of a page. */
-.notice {
-  margin: 0 0 2rem;
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.375rem;
-  background: var(--soft);
-}
-
-.notice p:last-child {
-  margin-bottom: 0;
-}
-
-.more {
-  font-size: 0.95rem;
-}
-
-/* The index: every group of links keeps together, in two columns on
- * all but the narrowest of screens, so that a phone shows it across
- * its width and not as one long list down its left side. */
+/* The index of the front page, at its foot, as the navigation of the
+ * documentation lists its pages: every group of links keeps together,
+ * in as many columns as fit, and in two on a phone. */
 .index {
-  margin-top: 2.75rem;
-  columns: 8.5rem 2;
-  column-gap: clamp(1.25rem, 6vw, 2.5rem);
+  margin-top: 64px;
+  padding: 40px var(--gutter) 12px;
+  border-top: 1px solid var(--line);
+  background: var(--soft);
+  columns: 9.5rem 5;
+  column-gap: 32px;
 }
 
 /* The space after a group is padding, a part of the group: Safari
  * carries a margin over the break and starts the next column lower. */
 .index section {
-  padding-bottom: 1.75rem;
+  padding-bottom: 24px;
   break-inside: avoid;
 }
 
 .index h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.0625rem;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .index ul {
@@ -421,69 +968,39 @@ figcaption {
 }
 
 .index li {
-  margin: 0.2rem 0;
-}
-
-.index a {
-  text-decoration: none;
-}
-
-.index a:hover {
-  text-decoration: underline;
-}
-
-/* In the columns of a phone a long link takes two lines: they keep
- * closer to each other than to the next link, and the whole row of a
- * link takes the tap. */
-@media (max-width: 36rem) {
-  .index li {
-    margin: 0;
-  }
-
-  .index a {
-    display: block;
-    padding: 0.3rem 0;
-    line-height: 1.35;
-  }
-}
-
-.term {
   margin: 0;
 }
 
-.term .prompt {
-  color: var(--prompt);
-  user-select: none;
-}
-
-.term .ok {
-  color: var(--ok);
-}
-
-/* Pages of text */
-
-.meta {
-  margin: -1rem 0 2rem;
-  font-size: 0.95rem;
-  text-align: center;
-}
-
-.intro {
+.index a,
+.index a:visited {
+  display: block;
+  padding: 3px 0;
   color: var(--muted);
-  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.4;
 }
 
-.source {
-  margin-top: 3rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.9rem;
+.index a:hover {
+  color: var(--fg);
+  text-decoration: none;
 }
 
-article img {
-  max-width: 100%;
-  height: auto;
+/* In the columns of a phone, the whole row of a link takes the tap. */
+@media (max-width: 36rem) {
+  .index {
+    columns: 2;
+  }
+
+  .index a {
+    padding: 6px 0;
+  }
+}
+
+/* The foot of the front page continues the band of the index. */
+.home .foot {
+  max-width: none;
+  padding: 14px var(--gutter) 40px;
+  background: var(--soft);
 }
 
 /* Brand */
@@ -506,7 +1023,7 @@ article img {
   min-height: 8.5rem;
   padding: 1.5rem;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: 8px;
 }
 
 .logo-tile .for-light {
@@ -530,12 +1047,12 @@ article img {
 .palette {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.95rem;
+  font-size: 14px;
 }
 
 .palette th,
 .palette td {
-  padding: 0.55rem 1rem 0.55rem 0;
+  padding: 8px 12px 8px 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: middle;
@@ -543,8 +1060,8 @@ article img {
 
 .palette thead th {
   color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .palette tbody th {
@@ -554,7 +1071,7 @@ article img {
 .palette small {
   display: block;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 13px;
   font-weight: 400;
 }
 

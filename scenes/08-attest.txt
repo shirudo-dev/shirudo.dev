@@ -1,0 +1,91 @@
+target# cat /run/shirudo/bpffs/tamper
+cat: /run/shirudo/bpffs/tamper: Permission denied
+target# rm /run/shirudo/bpffs/identity
+rm: cannot remove '/run/shirudo/bpffs/identity': Operation not permitted
+target# umount /run/shirudo/bpffs
+umount: /run/shirudo/bpffs: must be superuser to unmount.
+target# echo x >> /var/lib/shirudo/eventlog
+bash: /var/lib/shirudo/eventlog: Permission denied
+target# insmod ./unsigned.ko
+insmod: ERROR: could not insert module ./unsigned.ko: Operation not permitted
+target# shirudo status --show-full | sed -n '/^Tamper attempts/,/^$/p;/^Integrity attempts/,/^$/p'
+Tamper attempts (this boot):
+  COUNTER               COUNT  MEANING
+  LoadNotLoader            51  program load that is not a signed loader
+  MapCreate                 1  map creation by another executable
+  BpfCommand               16  detach, update, delete or unclassified bpf() command
+  PinUnlink                 1  unlink of a pin in the private bpffs
+  BpffsUmount               1  unmount of the private bpffs
+  SealWrite                 1  write open of a sealed file
+  ObjGet                    1  pin, map or link opened by another executable
+
+Integrity attempts (this boot):
+  COUNTER               COUNT  MEANING
+  ModuleSignature           1  module load without a valid signature
+target# shirudo status --show-full | sed -n '/^TPM measurement/,/^$/p'
+TPM measurement:
+  TPM:                   reachable (device:/dev/tpmrm0)
+  NV index:              0x01818E00 (anchored in PCR 9)
+  Chain:                 3c87d03b15a1d21ec4601654325318c9d670e62f8d7c5e61c1322083b8423f6c
+  NV name:               000bdaee3dcb6930a56e132f5040b54b7fc3d8399cb266085a697752af286e8e4217
+  Anchored:              yes, name on record
+  PCR before init:       0000000000000000000000000000000000000000000000000000000000000000
+  Phase at init:         0000000000000000000000000000000000000000000000000000000000000000 (PCR 11)
+  Bound in:              initrd
+  Chain vs eventlog:     matches
+  Eventlog:              /var/lib/shirudo/eventlog  (13 entries, 6570 bytes)
+operator$ NONCE=$(openssl rand -hex 32)
+operator$ echo "$NONCE"
+c6c17e456a0eebecbd1c726f0fc73cd14e137ded586c8a47b6ee15aff9709fc4
+target# shirudo attest --nonce=c6c17e456a0eebecbd1c726f0fc73cd14e137ded586c8a47b6ee15aff9709fc4 --output=/mnt/shirudo-out/ev.json
+operator$ EV=build/test-vm/vms/quickstart/result/ev.json
+operator$ shirudo attest verify --evidence="$EV" --nonce="$NONCE" --ak-name="$(jq -r .ak.name "$EV")" --expect-chain=3c87d03b15a1d21ec4601654325318c9d670e62f8d7c5e61c1322083b8423f6c
+  OK    nonce matches the request
+  OK    attestation key: restricted, fixed to this TPM
+  OK    attestation key: name matches its public area
+  OK    attestation key: the pinned key
+  OK    endorsement key: name matches its public area
+  OK    endorsement key: TCG high-range P-384 template under the endorsement policy
+  OK    endorsement key: on P-384
+  OK    quote: ECDSA signature by the attestation key
+  OK    quote: signed by the key as an endorsement primary
+  OK    quote: carries the nonce
+  OK    quote: covers the PCRs the document lists
+  OK    quote: PCR digest matches the listed values
+  OK    register: ECDSA signature by the attestation key
+  OK    register: signed by the key as an endorsement primary
+  OK    register: carries the nonce
+  OK    register: certification names the listed index
+  OK    register: certified contents match the listed value
+  OK    quote and certification are of one TPM boot
+  OK    register after quote: ECDSA signature by the attestation key
+  OK    register after quote: signed by the key as an endorsement primary
+  OK    register after quote: carries the nonce
+  OK    register after quote: same index and value on both sides of the PCR quote
+  OK    config: config root history matches the quoted PCR
+  NOTE  config root has no operator approval; use --expect-config-root with --expect-config-pcr
+  NOTE  config records a selection; operation completion depends on trusted runtime guards
+  OK    eventlog: this boot has an init record
+  OK    register: the document names index 0x01818E00 and PCRs 9 and 11
+  OK    register: public area is bound to PCRs 9 and 11 as recorded
+  NOTE  binding: made in the initrd
+  OK    eventlog: one init record for this TPM reset (1 this boot)
+  OK    register: init record is of the TPM's current reset count
+  OK    eventlog: 13 records replay to the certified value
+  OK    anchor: record digest matches the index name
+  OK    anchor: PCR 9 equals the recorded value extended by the anchor
+  OK    state: register equals the expected value
+  NOTE  event after boot: upatch_load cve-2026-31431-splice
+  NOTE  event after boot: tree_op seq 1 operation aca0fe37d92e
+  NOTE  event after boot: upatch_load app-sandbox
+  NOTE  event after boot: tree_op seq 2 operation 18992424904a
+  NOTE  event after boot: upatch_load exec-count
+  NOTE  event after boot: tree_op seq 3 operation ff27aa22eec3
+  NOTE  event after boot: upatch_load sctp-block
+  NOTE  event after boot: upatch_unload sctp-block
+  NOTE  event after boot: upatch_load tls-pqc-kex
+  NOTE  event after boot: tree_op seq 4 operation 3d9ff532ce9f
+  NOTE  event after boot: java_load java-base64
+  NOTE  event after boot: tree_op seq 5 operation b2071783f060
+Verdict:               OK
+operator$

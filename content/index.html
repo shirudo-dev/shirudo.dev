@@ -1,49 +1,116 @@
 ---
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright (c) 2026 Authors of shirudo
-title: shirudo: a BPF-based security platform
-description: shirudo is a BPF-based security platform: Linux targets run only the BPF their operator signed, every change is measured into the TPM, and functionality ships as signed upatches that targets pull from OCI registries.
+title: shirudo: a BPF-based security platform for Linux
+description: shirudo is a BPF-based security platform for Linux. Operators ship signed micropatches, called upatches, to target nodes and verify the measured upatch state of each node from evidence signed by the node's TPM.
 ---
-<p>shirudo is a BPF-based security platform: Linux targets
-run only the BPF their operator signed, every change is measured into the
-TPM, and functionality ships as signed upatches (“micropatches”) that
-targets pull from OCI registries.</p>
+<section class="hero">
+  <h1 class="sr">shirudo</h1>
+  <!-- The shield of the logo in characters, which site.js animates. -->
+  <div class="art" aria-hidden="true"><pre class="ascii">{{ shield }}</pre></div>
+  {{ scenes }}
 
-<p>Users, developers and agents write upatches on top of shirudo, and
-shirudo makes sure that only signed upatches run and that every change
-is on record.</p>
+  <p class="lead">shirudo is a BPF-based security platform for Linux.
+  Operators ship signed micropatches, called
+  <a href="https://docs.shirudo.dev/upatches/learn/concepts.html">upatches</a>,
+  to target nodes and verify the measured upatch state of each node from
+  evidence signed by the node's TPM.</p>
 
-<ul>
-  <li><strong>Live patching for kernel and userspace.</strong> Security
-  mitigations that block vulnerable code paths. They complement
-  traditional kernel live patching with a faster rollout and bridge
-  kernel and userspace deployment cycles.</li>
-  <li><strong>System hardening.</strong> Sandboxes for containers,
-  Kubernetes Pods and LLM agents, and kernel hardening implemented as
-  upatches.</li>
-  <li><strong>Runtime security and observability.</strong> For kernel and
-  userspace applications, LLM agents included. Data is collected and
-  aggregated in BPF maps and pushed over OpenTelemetry into
-  collectors.</li>
-  <li><strong>Embedded and edge devices.</strong> Devices that are hard to
-  patch get upatches the same way servers do. shirudo runs on x86-64,
-  arm64 and riscv64 and adds little to the trusted computing base beyond
-  the kernel.</li>
-</ul>
+  <p class="name">shirudo (Japanese シールド, pronounced “shee-roo-doh”)
+  means “shield”.</p>
 
-<p>shirudo is open source software. Its name is derived from Japanese
-シールド (pronounced “shee-roo-doh”) and means “shield”.</p>
+  <p class="actions">
+    <a class="button" href="https://docs.shirudo.dev/">Documentation</a>
+    <a class="button" href="https://github.com/shirudo-dev/shirudo">Download</a>
+    <a class="button" href="https://docs.shirudo.dev/start/quickstart.html">Quickstart</a>
+  </p>
+</section>
 
-<p class="actions">
-  <a class="button" href="https://docs.shirudo.dev/">Documentation</a>
-  <a class="button quiet" href="https://docs.shirudo.dev/start/quickstart.html">Quickstart</a>
-  <a class="button quiet" href="https://github.com/shirudo-dev/shirudo">GitHub</a>
-</p>
+<section class="band" aria-labelledby="use-cases">
+  <h2 id="use-cases">Use cases</h2>
+  <p class="sub">A upatch holds BPF programs, and can also hold a kernel
+  livepatch or code that patches a userspace runtime.</p>
 
-<section aria-labelledby="news">
-  <h2 id="news">News</h2>
-  {{ latest_news }}
-  <p class="more"><a href="news.html">All news</a></p>
+  <!-- One use case a row, each after an arrow that .cases in
+       style.css draws. A <br> parts a long text where it reads best,
+       on a screen wide enough for its first part. -->
+  <ul class="cases">
+    <li>
+      <h3><a href="https://docs.shirudo.dev/start/guides/live-patching.html">Live patching</a></h3>
+      <p>Block or replace a vulnerable code path in the Linux kernel or
+      in a userspace runtime,<br>
+      such as C/C++, Go or Java application code.</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.shirudo.dev/start/guides/system-hardening.html">Sandboxes and policies</a></h3>
+      <p>Enforce policies and build sandboxes for containers,
+      Kubernetes Pods,<br>
+      LLM agents and other applications.</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.shirudo.dev/concepts/background/fmod-ret.html">Kernel hardening</a></h3>
+      <p>Lock down and harden the Linux kernel of a target node.</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.shirudo.dev/start/guides/runtime-observability.html">Runtime observability</a></h3>
+      <p>Observe process executions, network activity and privilege
+      changes.<br>
+      BPF maps collect the data, and the target pushes it over
+      OpenTelemetry to collectors.</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.shirudo.dev/start/who-is-shirudo-for.html#embedded-and-edge-device-makers">Embedded and edge devices</a></h3>
+      <p>Deliver mitigations to embedded and edge devices with long
+      update cycles.</p>
+    </li>
+  </ul>
+</section>
+
+<section class="band split" aria-labelledby="how">
+  <div>
+    <h2 id="how">How it works</h2>
+    <p>The operator builds and signs upatches and pushes them to an OCI
+    registry. Each target node pulls them with one-shot commands,
+    without a daemon or a listening socket. The target's kernel verifies
+    each BPF loader and livepatch against the sealed BPF keyring before
+    it runs, and shirudo verifies upatches that hold only userspace
+    code.</p>
+    <p>From the initrd on, shirudo locks the target node down for
+    integrity and admits only signed BPF. Its guards protect its
+    runtime, its state and the deployed upatches from root on the target
+    node, which never holds the operator's signing key. Every change to
+    the loaded upatches extends a per-boot TPM register, and
+    <code>shirudo attest</code> returns evidence that the operator can
+    verify offline.</p>
+    <p>shirudo runs on x86-64, arm64 and riscv64, and the operator host
+    and the targets may use
+    <a href="https://docs.shirudo.dev/contribute/arch-support.html">different architectures</a>.</p>
+    <p><a href="https://docs.shirudo.dev/start/how-it-works.html">How it works</a>
+    follows the figure step by step, and the
+    <a href="https://docs.shirudo.dev/security/threat-model.html">threat model</a>
+    states where each mechanism stops.</p>
+  </div>
+  <figure>
+  {{ how_it_works }}
+  </figure>
+</section>
+
+<section class="band split flip" aria-labelledby="demo">
+  <div>
+    <h2 id="demo">Sandbox a vulnerable Apache server</h2>
+    <p>A simulated PHP2Shell attack (CVE-2026-109618, CVE-2026-109619)
+    on Apache. The example <code>app-sandbox</code> upatch stops it from writing
+    PHP files, running commands and connecting out.</p>
+    <p><a href="https://docs.shirudo.dev/start/guides/system-hardening.html">The tutorial</a>
+    builds the sandbox step by step, and the
+    <a href="https://labs.isovalent.com/#/lab/shirudo-getting-started">Getting Started with shirudo</a>
+    lab runs it in a browser.</p>
+  </div>
+  <video class="demo" controls muted loop playsinline preload="metadata"
+    width="1234" height="1048" poster="video/php2shell-app-sandbox.png"
+    aria-label="Terminal replay: the app-sandbox upatch contains a simulated PHP2Shell attack on Apache">
+    <source src="video/php2shell-app-sandbox.mp4" type="video/mp4">
+  </video>
 </section>
 
 <div class="index">
@@ -75,7 +142,7 @@ is on record.</p>
       <li><a href="https://labs.isovalent.com/#/lab/shirudo-mitigating-java4shell">Mitigating Java4Shell</a></li>
       <li><a href="https://labs.isovalent.com/#/lab/shirudo-mitigating-php2shell">Mitigating PHP2Shell</a></li>
       <li><a href="https://labs.isovalent.com/#/lab/shirudo-kernel-shields">Mitigating Copy Fail</a></li>
-      <li><a href="https://labs.isovalent.com/#/lab/shirudo-enforcing-pqc-tls">Enforcing Post-Quantum Safe Crypto</a></li>
+      <li><a href="https://labs.isovalent.com/#/lab/shirudo-enforcing-pqc-tls">Post-Quantum Safe Crypto</a></li>
       <li><a href="https://labs.isovalent.com/#/lab/shirudo-ci-runner-sandboxing">CI Runner Sandboxing</a></li>
     </ul>
   </section>
@@ -128,6 +195,7 @@ is on record.</p>
     <h2 id="project">Project</h2>
     <ul>
       <li><a href="news.html">News</a></li>
+      <li><a href="https://github.com/shirudo-dev">Source</a></li>
       <li><a href="https://github.com/shirudo-dev/shirudo/issues">Issues</a></li>
       <li><a href="https://github.com/shirudo-dev/shirudo/releases">Releases</a></li>
       <li><a href="community.html">Community</a></li>
@@ -138,16 +206,3 @@ is on record.</p>
     </ul>
   </section>
 </div>
-
-<figure>
-<video class="demo" controls muted loop playsinline preload="metadata"
-  width="1234" height="1048" poster="video/php2shell-app-sandbox.png"
-  aria-label="Terminal replay: the app-sandbox upatch contains a simulated PHP2Shell attack on Apache">
-  <source src="video/php2shell-app-sandbox.mp4" type="video/mp4">
-</video>
-<figcaption>A simulated PHP2Shell attack (CVE-2026-109618, CVE-2026-109619)
-on Apache. The <code>app-sandbox</code> upatch stops it from writing PHP
-files, running commands and connecting out. Try the
-<a href="https://labs.isovalent.com/#/lab/shirudo-getting-started" target="_blank" rel="noopener">Getting Started with shirudo</a>
-lab.</figcaption>
-</figure>

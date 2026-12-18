@@ -1,0 +1,29 @@
+target# curl -vsk -o /dev/null https://127.0.0.1/ 2>&1 | grep 'SSL connection'
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / RSASSA-PSS
+target# curl -vsk -o /dev/null --curves X25519 https://127.0.0.1/ 2>&1 | grep 'SSL connection'
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / x25519 / RSASSA-PSS
+target# curl -vsk -o /dev/null --tls-max 1.2 https://127.0.0.1/ 2>&1 | grep 'SSL connection'
+* SSL connection using TLSv1.2 / ECDHE-RSA-AES256-GCM-SHA384 / x25519 / RSASSA-PSS
+operator$ shirudo bpm build build/tutorial/tls-pqc-kex --version 1.0.0 --keys-dir "$KEYS" --uprobe-file /usr/lib/x86_64-linux-gnu/libssl.so.3=build/test-vm/vms/quickstart/result/libssl.so.3
+uprobe target /usr/lib/x86_64-linux-gnu/libssl.so.3: reading /work/shirudo/build/test-vm/vms/quickstart/result/libssl.so.3
+uprobe target /usr/lib/x86_64-linux-gnu/libssl.so.3: reading /work/shirudo/build/test-vm/vms/quickstart/result/libssl.so.3
+/work/shirudo/tls-pqc-kex-1.0.0.bee
+operator$ shirudo bpm push tls-pqc-kex-1.0.0.bee oci://127.0.0.1:15444/pqc/tls-pqc-kex --keys-dir "$KEYS" --new-index
+oci://127.0.0.1:15444/pqc/tls-pqc-kex:1.0.0 sha256:b6150561f5c65df52399a9f53b639b805ab9524c4089311f38957e94e6236963
+operator$ shirudo bpm tree append oci://127.0.0.1:15444/pqc/tls-pqc-kex:1.0.0 --package-digest sha256:b6150561f5c65df52399a9f53b639b805ab9524c4089311f38957e94e6236963 "$TREE" --tree-id local-tree --keys-dir "$KEYS"
+oci://127.0.0.1:15444/shirudo/local-tree:stable sha256:32c445be97a32f7d936ada602e9bfb3b33071c4b3ac8ee709dea1d51714dbe2a
+target# shirudo upatch list
+upatches (4):
+  NAME                      LOADED  ARCHIVED  TYPE    KIND  PAYLOAD
+  app-sandbox               yes     yes       load    bpf   e842252ee06ff6d3..
+  cve-2026-31431-splice     yes     yes       load    bpf   c3532d167919eeaf..
+  exec-count                yes     yes       load    bpf   9b0fc4f1457be67c..
+  tls-pqc-kex               yes     yes       load    bpf   e7784be21ca97712..
+target# systemctl restart nginx
+target# curl -vsk -o /dev/null https://127.0.0.1/ 2>&1 | grep 'SSL connection'
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / RSASSA-PSS
+target# curl -sSk -o /dev/null --curves X25519 https://127.0.0.1/
+curl: (35) TLS connect error: error:0A000410:SSL routines::ssl/tls alert handshake failure
+target# curl -sSk -o /dev/null --tls-max 1.2 https://127.0.0.1/
+curl: (35) TLS connect error: error:0A00042E:SSL routines::tlsv1 alert protocol version
+target#

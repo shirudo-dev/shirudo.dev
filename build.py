@@ -5,9 +5,10 @@
 
 The pages come from three places: content/ and static/ in this
 repository, the policy documents at the top of the shirudo repository,
-and the logos and the favicon in its Documentation directory. Nothing is
-copied into this repository by hand, so the site says what the shirudo
-repository says each time it is built.
+and the logos and the favicon in its Documentation directory. Those are
+read from the shirudo repository each time the site is built, so the
+site says what it says. The figure of the front page is the one file
+copied from it by hand.
 
 Only the Python standard library is needed.
 """
@@ -15,6 +16,7 @@ Only the Python standard library is needed.
 import argparse
 import datetime
 import html
+import json
 import posixpath
 import re
 import shutil
@@ -69,6 +71,27 @@ PALETTE = [
     ("line", "Line", "Rules and borders"),
 ]
 DOCS_CSS = "Documentation/_themes/shirudo/static/shirudo.css"
+
+# The figure of the front page: the life of a upatch, as the page "How
+# it works" of the documentation shows it, with its alt text. It is a
+# copy of Documentation/images/start-how-it-works.svg of the shirudo
+# repository, which the workflow does not check out.
+FIGURE = "content/start-how-it-works.svg"
+FIGURE_ALT = ("The operator host builds, signs and pushes to an OCI registry. "
+              "The target pulls from the registry, its kernel checks the "
+              "signature and runs the loader, and its TPM extends the "
+              "register and signs evidence, which the operator verifies.")
+
+# The shield of the front page: the symbol of the logo in characters,
+# ART_HIGH lines high in a field of ART_COLS by ART_ROWS. A character
+# of a monospace font is about half as wide as its line is high. Each
+# character says how much of its cell the symbol covers, from RAMP[0]
+# for none to RAMP[-1] for all; static/site.js reads them back and
+# animates the shield. The font size of .ascii in static/style.css
+# keeps the field on the screen.
+ART_SYMBOL = "Documentation/logos/shirudo-symbol-mono-for-dark-back.png"
+ART_COLS, ART_ROWS, ART_HIGH = 100, 34, 24
+RAMP = " .:-=+*#%@"
 
 # The image that a chat or a social network shows with a link to the
 # site, and the logo on it: the one for dark backgrounds, which the
@@ -415,6 +438,7 @@ class Site:
     def write(self, path, title, content, description, head_title=None):
         """Put content into the layout and write it as the page path."""
         root = "../" * path.count("/")
+        home = root or "./"
         target = self.out / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(fill(self.layout, {
@@ -426,7 +450,8 @@ class Site:
             "card_width": str(self.card[0]),
             "card_height": str(self.card[1]),
             "root": root,
-            "home": root or "./",
+            "home": home,
+            "kind": "home" if path == "index.html" else "page",
             "content": content.strip(),
         }, "layout.html"), encoding="utf-8")
 
@@ -553,9 +578,9 @@ def entry_list(entries, summaries, none):
         also = ['<a href="%s">%s</a>' % (href(entry[field]), field.capitalize())
                 for field in ("video", "slides") if field in entry]
         if entry.get("kind") in MEDIA:
-            # An entry of the Talks / Blogs / Articles page names its
-            # conference or its publisher on a line of its own, with the
-            # recording and the slides of a talk after it.
+            # An entry of the Media page names its conference or its
+            # publisher on a line of its own, with the recording and the
+            # slides of a talk after it.
             where = [esc(entry["source"])] if "source" in entry else []
             if where or also:
                 row += '\n<p class="where">%s</p>' % " · ".join(where + also)
@@ -815,10 +840,70 @@ def build_card(site):
     return wide, high
 
 
+# Front page
+
+def ascii_shield(site):
+    """The symbol of the logo as lines of characters, each the share of
+    its cell that the symbol covers on RAMP, from the opacity of the
+    symbol's PNG file."""
+    width, height, rows = png_rows(site.source(ART_SYMBOL))
+    wide = round(ART_HIGH * 2 * width / height)
+    left, top = (ART_COLS - wide) // 2, (ART_ROWS - ART_HIGH) // 2
+    if left < 0 or top < 0:
+        die("ART_HIGH: a symbol of %d × %d characters does not fit into "
+            "%d × %d" % (wide, ART_HIGH, ART_COLS, ART_ROWS))
+    lines = []
+    for row in range(ART_ROWS):
+        line = ""
+        for col in range(ART_COLS):
+            y, x = row - top, col - left
+            if not (0 <= y < ART_HIGH and 0 <= x < wide):
+                line += " "
+                continue
+            y0, y1 = y * height // ART_HIGH, (y + 1) * height // ART_HIGH
+            x0, x1 = x * width // wide, (x + 1) * width // wide
+            opacity = sum(rows[j][4 * i + 3]
+                          for j in range(y0, y1) for i in range(x0, x1))
+            share = opacity / (255 * (y1 - y0) * (x1 - x0))
+            line += RAMP[round(share * (len(RAMP) - 1))]
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def scenes():
+    """The transcripts of scenes/ for the console of the front page, in
+    a script element that static/site.js reads: one list of lines for
+    each file, in the order of their names. The lines are what a
+    terminal showed, tabs left for the page to expand, and a line that
+    starts with a prompt is a command."""
+    data = []
+    for path in sorted((HERE / "scenes").glob("*.txt")):
+        text = path.read_text(encoding="utf-8")
+        if "\x1b" in text or "\r" in text:
+            die("%s: escape or carriage return in a transcript" % path)
+        data.append(text.rstrip("\n").split("\n"))
+    if not data:
+        die("scenes/: no transcripts")
+    return '<script type="application/json" id="scenes">%s</script>' % (
+        json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
+
+
+def figure(site):
+    """The figure of the life of a upatch, inlined as the documentation
+    does, so that it takes the colors of the theme."""
+    svg = (HERE / FIGURE).read_text(encoding="utf-8")
+    if " role='img'" not in svg:
+        die("%s: no role='img' to label" % FIGURE)
+    return svg.replace(" role='img'", " role='img' aria-label='%s'" % esc(
+        FIGURE_ALT, quote=True), 1).strip()
+
+
 def build_content(site, news, media):
     """The pages of content/, with the lists the build keeps for them."""
     values = {
-        "latest_news": entry_list(news[:4], False, "No news yet."),
+        "shield": ascii_shield(site),
+        "scenes": scenes(),
+        "how_it_works": figure(site),
         "news": entry_list(news, True, "No news yet."),
         "logos": logo_gallery(site),
         "palette": palette_table(site),

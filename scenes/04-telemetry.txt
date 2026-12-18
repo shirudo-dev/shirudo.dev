@@ -1,0 +1,74 @@
+operator$ cat exec-count/decoders/execs.lua
+-- SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause
+
+local function command(hex)
+	local name = {}
+
+	for i = 1, #hex - 1, 2 do
+		local byte = tonumber(hex:sub(i, i + 1), 16)
+
+		if byte == 0 then
+			break
+		end
+		name[#name + 1] = string.char(byte)
+	end
+	return table.concat(name)
+end
+
+function decode(input)
+	local execs = {}
+
+	for _, entry in ipairs(input.data.entries) do
+		execs[#execs + 1] = {
+			command = command(entry.key_hex),
+			count = tonumber(shirudo.hex_u64(entry.value_hex, 0)),
+		}
+	end
+	table.sort(execs, function(a, b) return a.count > b.count end)
+	return { execs = execs }
+end
+operator$ shirudo bpm build exec-count --version 1.0.0 --keys-dir "$KEYS"
+/work/shirudo/build/dev/exec-count-1.0.0.bee
+operator$ shirudo bpm push exec-count-1.0.0.bee oci://127.0.0.1:15444/observability/exec-count --keys-dir "$KEYS" --new-index
+oci://127.0.0.1:15444/observability/exec-count:1.0.0 sha256:8ff24bd9caca96265763a0572f262902763bf3b5ec3f30fc05878ccf0e584626
+operator$ shirudo bpm tree append oci://127.0.0.1:15444/observability/exec-count:1.0.0 --package-digest sha256:8ff24bd9caca96265763a0572f262902763bf3b5ec3f30fc05878ccf0e584626 "$TREE" --tree-id local-tree --keys-dir "$KEYS"
+oci://127.0.0.1:15444/shirudo/local-tree:stable sha256:1f112c6818e2fe371cacab0829a971de83816863a55bd8a1d678fa631071a35f
+target# shirudo upatch map exec-count execs | head -n 15
+upatch:                exec-count
+Map:                   execs
+Type:                  hash
+Max entries:           1024
+Entries read:          56
+Truncated:             no
+
+Decoded:
+  execs:
+    - command: 9
+      count: 13
+    - command: modprobe
+      count: 9
+    - command: cat
+      count: 5
+target# shirudo upatch map exec-count execs --otel
+operator$ docker logs shirudo-dev-collector 2>&1 | grep -B5 -A14 'EventName: shirudo.bpf.map.snapshot' | tail -n 20 | cut -c1-96
+LogRecord #0
+ObservedTimestamp: 2026-12-18 20:02:25.621791095 +0000 UTC
+Timestamp: 2026-12-18 20:02:25.621791095 +0000 UTC
+SeverityText: INFO
+SeverityNumber: Info(9)
+EventName: shirudo.bpf.map.snapshot
+Body: Map({"execs":[{"command":"modprobe","count":18},{"command":"9","count":13},{"command":"cat
+Attributes:
+     -> shirudo.upatch.name: Str(exec-count)
+     -> shirudo.upatch.location: Str(tracing/btf_trace_sched_process_exec)
+     -> shirudo.map.name: Str(execs)
+     -> shirudo.map.type: Str(hash)
+     -> shirudo.map.max_entries: Int(1024)
+     -> shirudo.map.n_entries: Int(56)
+     -> shirudo.map.n_cpus: Int(1)
+     -> shirudo.map.serialized: Bool(false)
+     -> shirudo.map.truncated: Bool(false)
+Trace ID: 
+Span ID: 
+Flags: 0
+operator$

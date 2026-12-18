@@ -1,0 +1,89 @@
+operator$ cat sctp-block.bpf.c
+// SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause
+/*
+ * Refuse to load the SCTP module on request. A socket(2) for IPPROTO_SCTP
+ * that finds no protocol asks for net-pf-<family>-proto-132, first with
+ * -type-<type> appended, for AF_INET (2) and AF_INET6 (10).
+ */
+
+#include "vmlinux.h"
+#include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
+
+#define EPERM		1
+#define SCTP_INET	"net-pf-2-proto-132"
+#define SCTP_INET6	"net-pf-10-proto-132"
+
+char _license[] SEC("license") = "Dual BSD/GPL";
+
+/* The requests refused since the load. */
+struct {
+	__uint(type, BPF_MAP_TYPE_ARRAY);
+	__uint(max_entries, 1);
+	__type(key, __u32);
+	__type(value, __u64);
+} blocked SEC(".maps");
+
+SEC("lsm/kernel_module_request")
+int BPF_PROG(sctp_block, char *kmod_name)
+{
+	char name[32] = {};
+	__u32 zero = 0;
+	__u64 *n;
+
+	if (bpf_probe_read_kernel_str(name, sizeof(name), kmod_name) < 0)
+		return 0;
+	if (bpf_strncmp(name, sizeof(SCTP_INET) - 1, SCTP_INET) &&
+	    bpf_strncmp(name, sizeof(SCTP_INET6) - 1, SCTP_INET6))
+		return 0;
+	n = bpf_map_lookup_elem(&blocked, &zero);
+	if (n)
+		__sync_fetch_and_add(n, 1);
+	return -EPERM;
+}
+operator$ shirudo build sctp-block.bpf.c --vmlinux vmlinux.h --keys-dir "$KEYS" -o sctp-block.upatch
+build: wrote sctp-block.upatch, upatch sctp-block, 1 program, 2 maps, 0 decoders, 204 loader instructions
+operator$ shirudo build --unload sctp-block --payload-sha256 "$(shirudo upatch info --json sctp-block.upatch | jq -r .payload_sha256)" --keys-dir "$KEYS" -o sctp-block.unload.upatch
+build: wrote sctp-block.unload.upatch, unload directive of sctp-block, 1 program, 1 map, 0 decoders, 165 loader instructions
+target# cd /workspace/shirudo/build/sctp-block
+target# shirudo upatch load sctp-block.upatch
+upatch load: signed loader accepted, keyring 323683542, 204 instructions
+upatch load: loader ran, 2 maps and 1 program
+upatch load: program 0 (lsm) pinned at /run/shirudo/bpffs/upatches/sctp-block/link
+upatch load: map 0 (blocked) pinned at /run/shirudo/bpffs/upatches/sctp-block/maps/blocked
+upatch load: sctp-block loaded, 1 program, keyring 323683542
+upatch load: sctp-block measured, register edf063aca47bd4c43fee93fcdbd6533417a9392249bdbfda2a3c25e3c03c17c6
+target# python3 -c 'import socket; print(socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_SCTP))'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import socket; print(socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_SCTP))
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 236, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 93] Protocol not supported
+target# shirudo upatch map sctp-block blocked
+upatch:                sctp-block
+Map:                   blocked
+Type:                  array
+Max entries:           1
+Entries read:          1
+Truncated:             no
+Key type:              unsigned int (4 B)
+Value type:            unsigned long long (8 B)
+
+Contents (1):
+  Key:                   0
+  Value:                 2
+target# shirudo upatch unload sctp-block.unload.upatch
+upatch unload: signed loader accepted, keyring 323683542, 165 instructions
+upatch unload: sctp-block carries the directive's payload
+upatch unload: sctp-block measured, register 4db335892938bbece1fbb0ea3a1fe303fd2079aa61af73eae0e07db3664d99d5
+upatch unload: sctp-block detached and unpinned
+target# python3 -c 'import socket; print(socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_SCTP))'
+<socket.socket fd=3, family=2, type=1, proto=132, laddr=('0.0.0.0', 0)>
+target# lsmod | grep sctp
+sctp                  368640  4
+ip6_udp_tunnel         12288  1 sctp
+udp_tunnel             20480  1 sctp
+target#

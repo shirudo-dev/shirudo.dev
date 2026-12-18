@@ -1,0 +1,53 @@
+target# sh /workspace/shirudo/testing/end2end/guarded-jvm.sh /workspace/shirudo/upatches/test/badDecoder.jar
+badDecoder: no guard, the JDK refused: Last unit does not have enough valid bits
+status 1
+operator$ cat upatches/java-base64/src/com/shirudo/base64guard/GuardCheck.java
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2026 Authors of shirudo
+package com.shirudo.base64guard;
+
+/** Loaded by the bootstrap loader so java.base can call it from decode0. */
+public final class GuardCheck {
+    private GuardCheck() {}
+
+    public static void check(byte[] src, int sp, int sl, boolean isURL, boolean isMIME) {
+        int length = sl - sp;
+        if (isMIME || length < 65) return;
+        int remainder = length & 63;
+        if (remainder < 1 || remainder > 3) return;
+        int padding = 0;
+        while (padding < 3 && src[sl - 1 - padding] == '=') padding++;
+        if (padding < 1 || padding > 2 || padding > remainder) return;
+        for (int i = sp; i < sl - padding; i++) {
+            int c = src[i] & 0xff;
+            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                    || (c >= '0' && c <= '9')
+                    || (isURL ? c == '-' || c == '_' : c == '+' || c == '/'))) return;
+        }
+        System.err.println("Base64 guard rejected candidate: length=" + length
+                + ", padding=" + padding + ", remainder=" + remainder
+                + ", alphabet=" + (isURL ? "URL-safe" : "standard"));
+        throw new IllegalArgumentException("Rejected Base64 x64 tail-underflow candidate");
+    }
+}
+operator$ tools/put-shields --version 1.0.0 --keys-dir "$KEYS" --catalog build/tutorial/java.json oci://127.0.0.1:15444/live-patching upatches/java-base64
+put-shields: pushed oci://127.0.0.1:15444/live-patching/java-base64:1.0.0 sha256:8436f1775bc49478e2967479b32a5644482a0776c8828c612e3d83e1c0653831
+shirudo bpm tree append oci://127.0.0.1:15444/live-patching/java-base64:1.0.0 --package-digest sha256:8436f1775bc49478e2967479b32a5644482a0776c8828c612e3d83e1c0653831 oci://<registry>/<tree> --tree-id <tree-id>
+operator$ shirudo bpm tree append oci://127.0.0.1:15444/live-patching/java-base64:1.0.0 --package-digest sha256:8436f1775bc49478e2967479b32a5644482a0776c8828c612e3d83e1c0653831 "$TREE" --tree-id local-tree --keys-dir "$KEYS"
+oci://127.0.0.1:15444/shirudo/local-tree:stable sha256:4cf26636d369115d0d33f932692ca506a8da8cec7abd37dd7039d120b280424e
+target# shirudo upatch list
+upatches (5):
+  NAME                      LOADED  ARCHIVED  TYPE    KIND  PAYLOAD
+  app-sandbox               yes     yes       load    bpf   e842252ee06ff6d3..
+  cve-2026-31431-splice     yes     yes       load    bpf   c3532d167919eeaf..
+  exec-count                yes     yes       load    bpf   9b0fc4f1457be67c..
+  java-base64               yes     yes       load    java  1f82f340e16718fa..
+  tls-pqc-kex               yes     yes       load    bpf   e7784be21ca97712..
+target# sh /workspace/shirudo/testing/end2end/guarded-jvm.sh /workspace/shirudo/upatches/test/badDecoder.jar
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/run/shirudo-java/java-base64.jar
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Base64 guard installed on java.util.Base64$Decoder.decode0
+Base64 guard rejected candidate: length=66, padding=1, remainder=2, alphabet=standard
+badDecoder: refused by the guard
+status 0
+target#

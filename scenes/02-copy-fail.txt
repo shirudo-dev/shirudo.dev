@@ -1,0 +1,50 @@
+target# R=/workspace/shirudo/upatches/kernel-cve/sources/cve-2026-31431-crypto-algif-aead-copy-fail/reproducer
+target# python3 $R/cve-2026-31431-splice-probe.py
+SPLICE_OK
+operator$ cd cve-2026-31431-splice
+operator$ cat cve-2026-31431-splice.bpf.c
+// SPDX-License-Identifier: GPL-2.0 OR BSD-2-Clause
+/*
+ * CVE-2026-31431: refuse a zero-copy splice into an AF_ALG socket, the
+ * one way pages the socket does not own reach algif_aead.
+ */
+
+#include "vmlinux.h"
+#include <bpf/bpf_helpers.h>
+#include <bpf/bpf_tracing.h>
+
+#define AF_ALG                  38
+#define EACCES                  13
+/* include/linux/socket.h, a flag only the kernel sets */
+#define MSG_SPLICE_PAGES        0x8000000
+
+char _license[] SEC("license") = "Dual BSD/GPL";
+
+SEC("lsm/socket_sendmsg")
+int BPF_PROG(cve_2026_31431_splice, struct socket *sock, struct msghdr *msg,
+             int size)
+{
+        struct sock *sk = sock->sk;
+
+        if (!sk || sk->__sk_common.skc_family != AF_ALG)
+                return 0;
+        if (msg->msg_flags & MSG_SPLICE_PAGES)
+                return -EACCES;
+        return 0;
+}
+operator$ shirudo build cve-2026-31431-splice.bpf.c --vmlinux vmlinux.h --keys-dir "$KEYS" -o cve-2026-31431-splice.upatch
+build: wrote cve-2026-31431-splice.upatch, upatch cve-2026-31431-splice, 1 program, 0 maps, 0 decoders, 124 loader instructions
+operator$ cd ..
+operator$ shirudo bpm build cve-2026-31431-splice --version 1.0.0 --keys-dir "$KEYS"
+/work/shirudo/build/copy-fail-block/cve-2026-31431-splice-1.0.0.bee
+operator$ shirudo bpm push cve-2026-31431-splice-1.0.0.bee oci://127.0.0.1:15444/live-patching/cve-2026-31431-splice --keys-dir "$KEYS" --new-index
+oci://127.0.0.1:15444/live-patching/cve-2026-31431-splice:1.0.0 sha256:8b991febbd6b0f5bdc321b062f1736ebb40b402e82c66864fe761bab664035e1
+operator$ shirudo bpm tree append oci://127.0.0.1:15444/live-patching/cve-2026-31431-splice:1.0.0 --package-digest sha256:8b991febbd6b0f5bdc321b062f1736ebb40b402e82c66864fe761bab664035e1 "$TREE" --tree-id local-tree --keys-dir "$KEYS"
+oci://127.0.0.1:15444/shirudo/local-tree:stable sha256:249eb05ebcb51c1e426d40a66114f88266a9071a7980cc9e194ae2f3295b0dee
+target# shirudo upatch list
+upatches (1):
+  NAME                      LOADED  ARCHIVED  TYPE    KIND  PAYLOAD
+  cve-2026-31431-splice     yes     yes       load    bpf   c3532d167919eeaf..
+target# python3 $R/cve-2026-31431-splice-probe.py
+SPLICE_BLOCKED
+target#

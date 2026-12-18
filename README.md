@@ -22,22 +22,28 @@ make check                  # build, then check every file and link
 
 | Page | Source |
 | --- | --- |
-| Front page, Brand, Community, News, Talks / Blogs / Articles | `content/*.html`, put into `layout.html` |
+| Front page, Brand, Community, News, Media | `content/*.html`, put into `layout.html` |
 | Contributing, Governance, Maintainers, Code of conduct, Security policy | The Markdown files at the top of the shirudo repository |
 | Logos and the favicon | `Documentation/` in the shirudo repository |
+| Shield of the front page, in characters | The symbol `Documentation/logos/shirudo-symbol-mono-for-dark-back.png`, animated by `static/site.js` |
+| Figure of the front page | `content/start-how-it-works.svg`, a copy of `Documentation/images/start-how-it-works.svg`, inlined as the documentation does |
 | Image of a link preview, `card.png` | Built from the logo for dark backgrounds |
 | News entries | `content/news/` |
-| Entries of the Talks / Blogs / Articles page | `content/media/` |
+| Entries of the Media page | `content/media/` |
 | Stylesheet | `static/style.css` |
 
 The policy pages and the logos are not copied into this repository. The
 build reads them from the shirudo checkout, and the workflow builds and
 deploys on every push to `main` and once a week, so the site follows
-the shirudo repository.
+the shirudo repository. The figure of the front page is a copy, and a
+change to it in the shirudo repository reaches the site only when it is
+copied again.
 
 The colors in `static/style.css` are those of the documentation theme.
 The Brand page lists them from that file, and the build warns when they
-differ from the theme.
+differ from the theme. Every page has the bar of the documentation: its
+logo, search, theme toggle and GitHub link, with links to the pages of
+this site after the logo.
 
 ## Link previews
 
@@ -74,8 +80,8 @@ starts at its root, such as `/brand.html`.
 
 ## Add a talk, a blog post or an article
 
-Every file in `content/media/` is one entry of the Talks / Blogs /
-Articles page, named like a news entry. It has fields and no text:
+Every file in `content/media/` is one entry of the Media page, named
+like a news entry. It has fields and no text:
 
 ```
 ---

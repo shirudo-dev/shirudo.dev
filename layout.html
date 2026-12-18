@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: BSD-2-Clause -->
 <!-- Copyright (c) 2026 Authors of shirudo -->
-<html lang="en">
+<html lang="en" class="{{ kind }}">
 <head>
 <meta charset="utf-8">
 <!-- Google tag (gtag.js) -->
@@ -31,24 +31,45 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ root }}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ root }}style.css">
+<!-- The theme the reader picked with the toggle, as the documentation
+     keeps it, before the page is drawn. -->
+<script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("shirudo-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+<script src="{{ root }}site.js" defer></script>
 </head>
 <body>
 
-<header class="top">
-  <a class="brand" href="{{ home }}" aria-label="shirudo, to the front page">
-    <img class="logo on-light" src="{{ root }}logos/shirudo-horizontal-for-light-back.svg" alt="shirudo" width="368" height="80">
-    <img class="logo on-dark" src="{{ root }}logos/shirudo-horizontal-for-dark-back.svg" alt="shirudo" width="368" height="80">
-  </a>
+<!-- The bar of the documentation, with the pages of this site. -->
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="{{ home }}" aria-label="shirudo, to the front page">
+      <img class="logo" src="{{ root }}logos/shirudo-horizontal-for-light-back.svg" alt="shirudo" width="368" height="80">
+      <img class="logo on-dark" src="{{ root }}logos/shirudo-horizontal-for-dark-back.svg" alt="shirudo" width="368" height="80">
+    </a>
+    <nav class="links" aria-label="Site">
+      <a href="https://docs.shirudo.dev/">Docs</a>
+      <a class="wide" href="https://github.com/shirudo-dev">Source</a>
+      <a class="wide" href="{{ root }}news.html">News</a>
+      <a class="wide" href="{{ root }}media.html">Media</a>
+      <a class="wide" href="{{ root }}community.html">Community</a>
+    </nav>
+    <div class="tools">
+      <form class="search" action="https://docs.shirudo.dev/search.html" method="get" role="search">
+        <input type="search" name="q" placeholder="Search docs" aria-label="Search the documentation">
+        <kbd>/</kbd>
+      </form>
+      <button class="theme-toggle" type="button" hidden></button>
+      <a class="gh" href="https://github.com/shirudo-dev/shirudo">GitHub</a>
+    </div>
+  </div>
 </header>
 
 <main>
 {{ content }}
 </main>
 
-<footer>
-  <p>© 2026 Authors of shirudo ·
-  <a href="https://github.com/shirudo-dev/shirudo/blob/main/LICENSE">BSD-2-Clause</a></p>
-  <p><a href="https://github.com/shirudo-dev/shirudo.dev">Source of this site</a></p>
+<footer class="foot">
+  <span>© 2026 Authors of shirudo</span>
+  <a href="https://github.com/shirudo-dev/shirudo.dev">Source of this site</a>
 </footer>
 
 </body>

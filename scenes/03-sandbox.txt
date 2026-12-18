@@ -1,0 +1,40 @@
+target# sh /workspace/shirudo/upatches/app-sandbox/demo/apache.sh start
+target# curl --silent --insecure https://127.0.0.1:8443/attack.php
+write note.txt: ok
+write shell.php: ok
+rename note.txt note.php: ok
+mkdir d.php: ok
+run a command: ran
+connect 127.0.0.1 port 8443: ok
+connect 1.1.1.1 port 80: ok
+operator$ grep -A3 'sandbox.apache' upatches/app-sandbox/sandbox.toml
+[sandbox.apache]
+exec = []
+network = ["@localnet"]
+
+[sandbox.apache.deny]
+create = ["*.php"]
+rename = ["*.php"]
+write = ["*.php"]
+operator$ tools/put-shields --version 1.0.0 --keys-dir "$KEYS" --catalog build/tutorial/sandbox.json --new-index oci://127.0.0.1:15444/hardening upatches/app-sandbox
+put-shields: pushed oci://127.0.0.1:15444/hardening/app-sandbox:1.0.0 sha256:4183ab1447a6be4942dce649abb67a048b32e235775158b5b4175371928386d6
+shirudo bpm tree append oci://127.0.0.1:15444/hardening/app-sandbox:1.0.0 --package-digest sha256:4183ab1447a6be4942dce649abb67a048b32e235775158b5b4175371928386d6 oci://<registry>/<tree> --tree-id <tree-id>
+operator$ shirudo bpm tree append oci://127.0.0.1:15444/hardening/app-sandbox:1.0.0 --package-digest sha256:4183ab1447a6be4942dce649abb67a048b32e235775158b5b4175371928386d6 "$TREE" --tree-id local-tree --keys-dir "$KEYS"
+oci://127.0.0.1:15444/shirudo/local-tree:stable sha256:02f401318c4ac8d65380ea1bd37a72156adb4d2d4ebf5624ecacf14ea289aa2d
+target# shirudo upatch list
+upatches (2):
+  NAME                      LOADED  ARCHIVED  TYPE    KIND  PAYLOAD
+  app-sandbox               yes     yes       load    bpf   e842252ee06ff6d3..
+  cve-2026-31431-splice     yes     yes       load    bpf   c3532d167919eeaf..
+target# sh /workspace/shirudo/upatches/app-sandbox/demo/apache.sh start
+target# curl --silent --insecure https://127.0.0.1:8443/attack.php
+write note.txt: ok
+write shell.php: refused
+rename note.txt note.php: refused
+mkdir d.php: refused
+run a command: did not run
+connect 127.0.0.1 port 8443: ok
+connect 1.1.1.1 port 80: errno 13
+target# ls /var/lib/app-sandbox-demo/var/www/html/uploads
+data.txt  note.txt
+target#
