@@ -202,8 +202,8 @@ kbd {
   white-space: nowrap;
 }
 
-/* The bar, as the documentation has it, with the pages of the site
- * after the logo. */
+/* The bar, the same as the documentation's, with Docs, Source and the
+ * pages of the site after the logo. */
 
 .bar {
   position: sticky;

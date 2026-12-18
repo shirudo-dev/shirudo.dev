@@ -41,9 +41,11 @@ copied again.
 
 The colors in `static/style.css` are those of the documentation theme.
 The Brand page lists them from that file, and the build warns when they
-differ from the theme. Every page has the bar of the documentation: its
-logo, search, theme toggle and GitHub link, with links to the pages of
-this site after the logo.
+differ from the theme. Every page has the same bar as the
+documentation: the logo, links to Docs, Source and the pages of this
+site, search, the theme toggle and a GitHub link. Both keep the theme
+a reader picks with the toggle in a cookie for shirudo.dev and its
+subdomains, so the choice carries over from one site to the other.
 
 ## Link previews
 

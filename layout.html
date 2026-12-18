@@ -31,9 +31,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ root }}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ root }}style.css">
-<!-- The theme the reader picked with the toggle, as the documentation
-     keeps it, before the page is drawn. -->
-<script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("shirudo-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+<!-- The theme the reader picked with the toggle, here or on
+     docs.shirudo.dev, before the page is drawn: the cookie both sites
+     share, else the storage of this origin. -->
+<script>
+document.documentElement.classList.add("js");
+(function () {
+  var t = null;
+  try { t = (document.cookie.match(/(?:^|;\s*)shirudo-theme=(light|dark)(?=;|$)/) || [])[1]; } catch (e) {}
+  if (!t) try { t = localStorage.getItem("shirudo-theme"); } catch (e) {}
+  if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
 <script src="{{ root }}site.js" defer></script>
 </head>
 <body>
