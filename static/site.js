@@ -98,7 +98,9 @@
 	 *   target boots, and a scan wipes it away for the shield. The
 	 *   console comes back AGAIN to twice AGAIN seconds after, with the
 	 *   next of SCENES, wiped in and out by a scan. Typing "reboot" on
-	 *   the page brings the first back at once.
+	 *   the page brings the first back at once. The console has two
+	 *   panes, the operator's on the left and the target's on the
+	 *   right.
 	 * - A line runs down the shield every SCAN seconds and shows hex
 	 *   digits where it crosses it.
 	 * - The characters of the shield follow a slow wave of brightness.
@@ -219,21 +221,24 @@
 	 * line wait seconds after the one before, type types a command after
 	 * its prompt, KEY seconds a key and in TYPING seconds at most, and
 	 * list prints a listing a line at a time. A cursor blinks at the
-	 * last prompt.
+	 * last prompt. Each line belongs to a pane: the operator's, 0, from
+	 * an operator prompt on, or the target's, 1, for the boot before
+	 * the first prompt and from a target prompt on.
 	 */
 	var scene = function (play) {
-		var lines = [], at = 0;
+		var lines = [], at = 0, pane = 1;
 		var say = function (wait, text, listing) {
 			text = expand(text);
 			at += wait;
-			lines.push({ at: at, text: text, typed: 0,
+			lines.push({ at: at, text: text, typed: 0, pane: pane,
 				     cls: tint(text, listing) });
 		};
 		var type = function (wait, prompt, command) {
 			var time = Math.min(TYPING, command.length * KEY);
 
+			pane = /^operator/.test(prompt) ? 0 : 1;
 			at += wait;
-			lines.push({ at: at, text: prompt + command,
+			lines.push({ at: at, text: prompt + command, pane: pane,
 				     typed: prompt.length,
 				     rate: command.length ? time / command.length : 0,
 				     cls: tint(prompt + command) });
@@ -511,20 +516,43 @@
 
 		/*
 		 * The console at s seconds into its scene, as the rows of the
-		 * field show it, each a text and the class of each character:
-		 * lines wrap at the width of the field, or on a phone of the
-		 * part of it that shows, and the console scrolls once they
-		 * fill it.
+		 * field show it, each a text and the class of each character.
+		 * The operator's pane is on the left and the target's on the
+		 * right, under a dim description of what the machine does.
+		 * Lines wrap at the width of a pane and a pane scrolls once
+		 * its lines fill it. A phone shows the middle of the field, so
+		 * its panes are narrower.
 		 */
 		var narrow = window.matchMedia("(max-width: 640px)");
 		var term = null, due = AGAIN;
-		var tty = function (s) {
-			var x0 = narrow.matches ? 20 : 0;
-			var width = narrow.matches ? 60 : 100;
+		var WIDE = (cols - 3) >> 1, NARROW = 29;
+		var IDLE = ["operator$ ", "target# "];
+		var ABOUT = [
+			["OPERATOR: Builds upatches, pushes them to an OCI registry and verifies each target's evidence."],
+			["TARGET: Pulls signed upatches, loads them into the kernel and reports TPM-signed evidence."]
+		];
+
+		/* A line of text in the dim color, and a label at its start,
+		 * such as "TARGET:", in the color of the prompts. */
+		var dim = function (text) {
+			var label = /^[A-Z]+:/.exec(text);
+			var size = label ? label[0].length : 0;
+
+			return { at: 0, text: text, typed: 0,
+				 cls: text.split("").map(function (ch, i) {
+					 return i < size ? "y2" : "g1";
+				 }) };
+		};
+
+		/* The last height rows of some lines at s seconds. A pane that
+		 * has printed nothing shows its bare prompt. */
+		var flow = function (lines, s, width, height, idle) {
 			var shown = [], last = null;
-			var lines = term.scene;
 			var j, p;
 
+			if (!lines.length || lines[0].at > s)
+				lines = [{ at: 0, text: idle, typed: idle.length,
+					   rate: 0, cls: tint(idle) }];
 			for (j = 0; j < lines.length && lines[j].at <= s; j++) {
 				var line = lines[j];
 				var text = line.text;
@@ -547,7 +575,40 @@
 					shown[shown.length - 1] = [row[0] + "_",
 						row[1].concat(["g3"])];
 			}
-			return { x0: x0, rows: shown.slice(-rows) };
+			return shown.slice(-height);
+		};
+
+		var tty = function (s) {
+			var width = narrow.matches ? NARROW : WIDE;
+			var rule = dim(pad("", width).replace(/ /g, "-"));
+			var out = [], r;
+
+			/* Each pane: its description, a rule, then its lines. The
+			 * rules of both are in the same row. */
+			var heads = ABOUT.map(function (text) {
+				return flow(text.map(dim), 0, width, rows, "");
+			});
+			var top = Math.max(heads[0].length, heads[1].length);
+			var panes = [0, 1].map(function (n) {
+				var shown = flow(term.scene.filter(function (line) {
+					return line.pane === n;
+				}), s, width, rows - top - 1, IDLE[n]);
+
+				while (heads[n].length < top)
+					heads[n].push(["", []]);
+				return heads[n].concat([[rule.text, rule.cls]], shown);
+			});
+
+			for (r = 0; r < rows; r++) {
+				var left = panes[0][r] || ["", []];
+				var right = panes[1][r] || ["", []];
+				var cls = left[1].slice();
+
+				cls.length = width;
+				out.push([pad(left[0], width) + " | " + right[0],
+					  cls.concat(["g1", "g1", "g1"], right[1])]);
+			}
+			return { x0: (cols - 2 * width - 3) >> 1, rows: out };
 		};
 
 		/*
