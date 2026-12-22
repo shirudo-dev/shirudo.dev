@@ -64,11 +64,15 @@ description: shirudo is a BPF-based security platform for Linux. Operators ship 
       update cycles.</p>
     </li>
   </ul>
+
+  <p class="sub">For more practical examples, take a look at the
+  <a href="https://docs.shirudo.dev/start/guides/example-workflows.html"> upatches workflows</a>.</p>
 </section>
 
 <section class="band split" aria-labelledby="how">
   <div>
     <h2 id="how">How it works</h2>
+
     <p>The operator builds and signs upatches and pushes them to an OCI
     registry. Each target node pulls them with one-shot commands,
     without a daemon or a listening socket. The target's kernel verifies
