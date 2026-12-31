@@ -90,7 +90,7 @@ FIGURE_ALT = ("The operator host builds, signs and pushes to an OCI registry. "
 # animates the shield. The font size of .ascii in static/style.css
 # keeps the field on the screen.
 ART_SYMBOL = "Documentation/logos/shirudo-symbol-mono-for-dark-back.png"
-ART_COLS, ART_ROWS, ART_HIGH = 100, 34, 24
+ART_COLS, ART_ROWS, ART_HIGH = 120, 40, 24
 RAMP = " .:-=+*#%@"
 
 # The image that a chat or a social network shows with a link to the

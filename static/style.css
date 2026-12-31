@@ -541,7 +541,7 @@ article img {
   border-radius: 0;
   background: none;
   color: var(--code-fg);
-  font-size: clamp(3.5px, min((100vw - 40px) / 61, (100vh - 340px) / 41), 13px);
+  font-size: clamp(3.5px, min((100vw - 40px) / 73, (100vh - 340px) / 47), 13px);
   line-height: 1.2;
   text-align: left;
   white-space: pre;
